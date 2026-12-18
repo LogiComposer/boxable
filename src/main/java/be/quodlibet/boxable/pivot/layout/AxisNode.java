@@ -7,10 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * One node of an axis tree. The root is synthetic and carries no value; every
- * other node holds the value of one field at its level.
- */
+/** One node of an axis tree; the root has no value. */
 public final class AxisNode {
 
     private final String value;
@@ -32,7 +29,7 @@ public final class AxisNode {
         return new AxisNode(null, -1, null);
     }
 
-    /** Returns the child holding this value, creating it when absent. */
+    /** Returns the child for this value, creating it if needed. */
     AxisNode childFor(String value, int level) {
         AxisNode child = childIndex.get(value);
         if (child == null) {
@@ -59,10 +56,7 @@ public final class AxisNode {
         }
     }
 
-    /**
-     * Assigns leaf positions and spans depth first, so that a node's span is
-     * always the number of leaves beneath it.
-     */
+    /** Assigns leaf positions and spans depth first. */
     int index(int nextLeafIndex, List<AxisNode> leaves) {
         if (children.isEmpty()) {
             leafIndex = nextLeafIndex;
@@ -108,12 +102,12 @@ public final class AxisNode {
         return leafIndex;
     }
 
-    /** Number of leaves beneath this node; the node's span across the axis. */
+    /** Number of leaves beneath this node. */
     public int getLeafCount() {
         return leafCount;
     }
 
-    /** The values from the root down to this node, excluding the synthetic root. */
+    /** Values from the top level down to this node. */
     public List<String> getPath() {
         List<String> path = new ArrayList<String>();
         for (AxisNode node = this; node != null && !node.isRoot(); node = node.parent) {

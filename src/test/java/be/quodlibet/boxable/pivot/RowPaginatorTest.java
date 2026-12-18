@@ -25,7 +25,7 @@ public class RowPaginatorTest {
         return Arrays.asList(blocks);
     }
 
-    /** 100pt of space holds eight 12pt rows (96pt) with the slack to spare, not nine. */
+    /** 100pt holds eight 12pt rows, not nine. */
     @Test
     public void fillsEachPageWithAsManyRowsAsFit() {
         float[] h = uniform(20, 12f);
@@ -49,7 +49,6 @@ public class RowPaginatorTest {
         assertEquals(h.length, expectedStart);
     }
 
-    /** The first page may have less room than the rest, as when a panel starts mid-page. */
     @Test
     public void theFirstPageCanHoldFewerRowsThanTheRest() {
         float[] h = uniform(12, 10f);
@@ -58,14 +57,13 @@ public class RowPaginatorTest {
         assertEquals(blocks(new Block(0, 4), new Block(4, 12)), plan.getBlocks());
     }
 
-    /** A row that opens a page counts at its opening height, where reprinted labels may wrap. */
     @Test
     public void aRowOpeningAPageCountsAtItsOpeningHeight() {
         float[] h = uniform(10, 10f);
         float[] first = uniform(10, 25f);
         Plan plan = RowPaginator.plan(h, first, false, 60f, 60f, 1, 10f);
 
-        // 25 + 10 + 10 = 45 fits in 59; one more row would make 55, still fits; 65 does not.
+        // 25 + 10 + 10 + 10 = 55 fits; a fifth row does not.
         assertEquals(new Block(0, 4), plan.getBlocks().get(0));
         assertEquals(new Block(4, 8), plan.getBlocks().get(1));
     }
@@ -85,7 +83,7 @@ public class RowPaginatorTest {
         assertTrue(RowPaginator.plan(h, h, false, 0f, 100f, 1, 12f).startsOnNewPage());
     }
 
-    /** Rows the table does not have still count at nominal height, as the minimum always has. */
+    /** Missing rows count at nominal height for the minimum. */
     @Test
     public void missingRowsCountAtNominalHeightForTheMinimum() {
         float[] h = uniform(2, 12f);
@@ -115,12 +113,7 @@ public class RowPaginatorTest {
         assertTrue(RowPaginator.plan(new float[0], new float[0], false, 100f, 100f, 1, 12f).getBlocks().isEmpty());
     }
 
-    /**
-     * The total row would be alone on the last page, but the row that could
-     * join it is much taller as the first row of a page (its labels are
-     * reprinted there): moving it would overfill the page, so the total stays
-     * alone.
-     */
+    /** The total stays alone when moving a row to join it would overfill the page. */
     @Test
     public void theTotalRowStaysAloneRatherThanOverfillItsPage() {
         float[] h = uniform(9, 12f);

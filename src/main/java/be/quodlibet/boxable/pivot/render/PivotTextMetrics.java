@@ -5,16 +5,13 @@ import be.quodlibet.boxable.FontStyle;
 import be.quodlibet.boxable.pivot.style.PivotStyle;
 import be.quodlibet.boxable.utils.FontUtils;
 
-/**
- * Text measurement at one font scale. Immutable: the shrink-to-fit fallback
- * makes a new instance per attempt rather than changing a shared scale.
- */
+/** Measures text at one font scale. */
 final class PivotTextMetrics {
 
-    /** Horizontal padding and border allowance added to every measured string. */
+    /** Padding and border added to every measured string. */
     static final float CELL_SLACK = 7f;
 
-    /** Nominal font size assumed wherever a style leaves its size unset. */
+    /** Font size used when a style sets none. */
     static final float BASE_FONT_SIZE = 7f;
 
     private final FontSet fontSet;
@@ -29,16 +26,12 @@ final class PivotTextMetrics {
         return fontSet;
     }
 
-    /**
-     * Multiplies every measured and applied font size, and the fixed width
-     * floors sized for the nominal font. 1 unless the pivot did not fit even
-     * after splitting into panels.
-     */
+    /** Multiplier for all font sizes and width floors; below 1 only when shrinking to fit. */
     float fontScale() {
         return fontScale;
     }
 
-    /** The style's font size, or the nominal size where it sets none, at this scale. */
+    /** The style's font size, or the default, at this scale. */
     float fontSize(PivotStyle style) {
         Float size = style.getFontSize();
         return (size == null ? BASE_FONT_SIZE : size) * fontScale;

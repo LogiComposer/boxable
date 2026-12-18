@@ -2,13 +2,7 @@ package be.quodlibet.boxable.pivot.render;
 
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 
-/**
- * Paper sizes in both orientations.
- * <p>
- * A crosstab grows sideways, so the large landscape sizes are the ones that
- * matter: they are the difference between one report table and five. Tabloid is
- * not a PDFBox constant and is defined here as 11 by 17 inches.
- */
+/** Paper sizes in both orientations; Tabloid is 11 by 17 inches. */
 public enum PageSize {
 
     A0(PDRectangle.A0),
@@ -40,16 +34,11 @@ public enum PageSize {
         return orientation == Orientation.LANDSCAPE ? landscape() : portrait();
     }
 
-    /** Printable width once the left and right margins are removed. */
     public float printableWidth(Orientation orientation, float margin) {
         return of(orientation).getWidth() - 2f * margin;
     }
 
-    /**
-     * The smallest of the given sizes whose printable width holds
-     * {@code requiredWidth}, or the largest of them when none does. Sizes are
-     * compared by printable width, not by the order they are listed in.
-     */
+    /** Smallest candidate wide enough for the width, or the largest if none fits. */
     public static PageSize smallestFitting(float requiredWidth, Orientation orientation, float margin,
             PageSize... candidates) {
         if (candidates.length == 0) {

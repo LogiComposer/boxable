@@ -7,14 +7,7 @@ import java.util.Set;
 
 import be.quodlibet.boxable.pivot.PivotRecord;
 
-/**
- * The row groups, at one level, that contain at least one record whose
- * {@code ppe} flag of a given name is explicitly true.
- * <p>
- * Looks at every data record, not just the columns of one panel, so a group
- * is colored the same on every panel. The total records are not considered,
- * since they belong to no row group.
- */
+/** Row groups at one level that contain a record with the named ppe flag set. */
 public final class RowGroupMatches {
 
     private final int level;
@@ -30,12 +23,12 @@ public final class RowGroupMatches {
         }
     }
 
-    /** The level of the row field this applies to; 0 is the outermost. */
+    /** Row field level; 0 is the outermost. */
     public int getLevel() {
         return level;
     }
 
-    /** Whether the group this row path belongs to, at this level, was flagged. */
+    /** Whether this row path's group at this level was flagged. */
     public boolean matches(List<String> rowPath) {
         return rowPath.size() > level && matchingGroups.contains(rowPath.subList(0, level + 1));
     }

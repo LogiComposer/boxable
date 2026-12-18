@@ -29,14 +29,7 @@ import be.quodlibet.boxable.pivot.render.PivotRenderResult;
 import be.quodlibet.boxable.pivot.style.PivotStyle;
 import be.quodlibet.boxable.pivot.style.PivotThemes;
 
-/**
- * Renders the sample sales crosstab at every page size from A0 down to A4, plus
- * Legal and Tabloid. The same model drives all of them, so the only thing that
- * changes is how many report tables the pivot is split into.
- * <p>
- * Each case writes a PDF for visual review and asserts its panel count, which
- * makes this the regression test for the splitter as well as the demo.
- */
+/** Renders the sales pivot at each page size and checks the panel count. */
 @RunWith(Parameterized.class)
 public class PivotPageSizeDemoTest {
 
@@ -44,13 +37,6 @@ public class PivotPageSizeDemoTest {
 
     private static PivotModel model;
 
-    /**
-     * A2 and A4 need one more panel than before: splitting now prefers to
-     * keep a whole top-level column group together, and only breaks a group
-     * into its children once it no longer fits any panel by itself, which
-     * trades some packing density for groups that read as a unit. See the
-     * class comment on {@code PanelSplitter}.
-     */
     @Parameters(name = "{0} landscape -> {1} panel(s)")
     public static Collection<Object[]> pageSizes() {
         return Arrays.asList(new Object[][] {
@@ -130,10 +116,7 @@ public class PivotPageSizeDemoTest {
                     + Math.round(result.unsplitWidth()) + "pt");
 
             assertEquals(size + " landscape panel count", expectedPanels, result.panelCount());
-            // A continuation panel deliberately shares a page with the one
-            // before it when there is room, so pages no longer track panels
-            // one for one; only that at least one page was produced matters
-            // here.
+            // Panels can share a page, so page count does not match panel count.
             assertTrue("at least one page must be produced", result.pageCount() >= 1);
 
             File file = new File(OUTPUT_DIR, "SalesPivot-" + size + "-landscape.pdf");

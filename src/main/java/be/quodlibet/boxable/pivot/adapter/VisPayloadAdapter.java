@@ -12,31 +12,7 @@ import be.quodlibet.boxable.pivot.PivotRecord;
 import be.quodlibet.boxable.pivot.PivotSchema;
 import be.quodlibet.boxable.pivot.PivotValue;
 
-/**
- * Maps a VIS style reporting payload onto a {@link PivotModel}.
- * <p>
- * The payload is taken already parsed, as nested {@link Map} and {@link List}
- * instances, so that this library needs no JSON dependency of its own; callers
- * parse with whatever their project already uses.
- * <p>
- * The group path packs both axes, row dimensions first:
- *
- * <pre>
- * ["Completed", "South", "Laptops", "Sarah", "ORD-1010"]
- *  &lt;-- row --&gt;  &lt;-------- column --------&gt;
- * </pre>
- *
- * A {@code $columnTotal} record is the total of one column and omits the row
- * prefix entirely, carrying only the column path plus the sentinel:
- *
- * <pre>
- * ["Laptops", "Sarah", "ORD-1010", "$columnTotal"]
- * </pre>
- *
- * This is a trust boundary, so a payload that does not match the schema is
- * rejected with a message naming the offending record rather than being allowed
- * to fail obscurely later during layout.
- */
+/** Maps a parsed VIS payload onto a {@link PivotModel}. */
 public final class VisPayloadAdapter {
 
     public static final String COLUMN_TOTAL = "$columnTotal";
@@ -44,6 +20,11 @@ public final class VisPayloadAdapter {
     private VisPayloadAdapter() {
     }
 
+    /**
+     * Group paths hold row values then column values; total records hold column values then the sentinel.
+     *
+     * @throws IllegalArgumentException if the payload does not match the schema
+     */
     public static PivotModel toModel(Map<String, Object> payload, PivotSchema schema) {
         if (payload == null) {
             throw new IllegalArgumentException("Payload must not be null");
@@ -111,11 +92,7 @@ public final class VisPayloadAdapter {
                 readPpe(entry.get("ppe")), count, columnTotal, notAvailable);
     }
 
-    /**
-     * A measure absent from the payload is simply not available. A measure that
-     * is present but carries a different aggregation than the schema declares is
-     * a configuration error, and is reported as one.
-     */
+    /** A missing measure is not available; a wrong aggregation throws. */
     private static Map<String, PivotValue> readMeasures(Map<String, Object> metrics, PivotSchema schema,
             String where) {
         Map<String, PivotValue> values = new LinkedHashMap<String, PivotValue>();
@@ -137,10 +114,7 @@ public final class VisPayloadAdapter {
         return values;
     }
 
-    /**
-     * Conditional formatting flags. Values may be {@code true}, {@code false} or
-     * {@code null}; only {@code true} fires a rule.
-     */
+    /** Conditional formatting flags; only true fires a rule. */
     private static Map<String, Boolean> readPpe(Object raw) {
         Map<String, Boolean> flags = new LinkedHashMap<String, Boolean>();
         if (!(raw instanceof Map)) {

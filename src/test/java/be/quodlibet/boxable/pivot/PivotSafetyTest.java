@@ -23,10 +23,7 @@ import be.quodlibet.boxable.pivot.render.PivotRenderResult;
 import be.quodlibet.boxable.pivot.style.PivotStyle;
 import be.quodlibet.boxable.pivot.style.RowGroupScope;
 
-/**
- * Unusual or invalid input fails clearly, or renders something sensible,
- * rather than failing later with an unrelated error or a silent empty PDF.
- */
+/** Tests that bad or unusual input fails clearly or renders sensibly. */
 public class PivotSafetyTest {
 
     private static PivotSchema schema(Density rowDensity) {
@@ -50,8 +47,6 @@ public class PivotSafetyTest {
     private static String text(PDDocument document) throws IOException {
         return new PDFTextStripper().getText(document);
     }
-
-    // R1: empty data
 
     @Test
     public void anEmptyModelPrintsTheTitleAndANoDataNotice() throws IOException {
@@ -89,8 +84,6 @@ public class PivotSafetyTest {
             document.close();
         }
     }
-
-    // R2: validation
 
     @Test
     public void aRecordWithTooFewRowLabelsIsRejectedWithItsPosition() {
@@ -151,12 +144,7 @@ public class PivotSafetyTest {
         PivotMeasure.of("units", "Units", Aggregation.SUM).width(0f);
     }
 
-    // R3: duplicates
-
-    /**
-     * Two records for one intersection: the later one wins everywhere, so a
-     * group is not colored by a flag on a record that is never shown.
-     */
+    /** The later duplicate wins for both value and flags. */
     @Test
     public void aLaterDuplicateReplacesTheEarlierOneForValueAndFlags() throws IOException {
         PivotModel model = PivotModel.builder(schema(Density.SPARSE))
@@ -186,8 +174,6 @@ public class PivotSafetyTest {
             document.close();
         }
     }
-
-    // R4: strict pagination
 
     @Test
     public void strictPaginationThrowsWhereLenientModeOnlyCounts() throws IOException {
@@ -219,8 +205,6 @@ public class PivotSafetyTest {
             strict.close();
         }
     }
-
-    // R6: only "too wide" is retried at a smaller font
 
     @Test
     public void aFormatterFailureIsNotRetriedAsTooWide() throws IOException {
@@ -270,9 +254,7 @@ public class PivotSafetyTest {
         }
     }
 
-    // P5: dense axis cap
-
-    /** 3 levels x 200 values, dense, would be 8 million rows: refused before it is built. */
+    /** 3 dense levels of 200 values would be 8 million rows. */
     @Test(timeout = 20000)
     public void aDenseAxisThatWouldMultiplyIntoMillionsOfRowsIsRefusedUpFront() throws IOException {
         PivotSchema schema = PivotSchema.builder()

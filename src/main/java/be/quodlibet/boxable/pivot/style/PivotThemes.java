@@ -7,9 +7,7 @@ import be.quodlibet.boxable.HorizontalAlignment;
 import be.quodlibet.boxable.VerticalAlignment;
 import be.quodlibet.boxable.line.LineStyle;
 
-/**
- * Ready made themes, so a report looks deliberate without configuring every slot.
- */
+/** Ready made pivot themes. */
 public final class PivotThemes {
 
     private static final Color HEADER_DARK = new Color(38, 70, 102);
@@ -24,10 +22,7 @@ public final class PivotThemes {
     private PivotThemes() {
     }
 
-    /**
-     * A conventional business report: dark headers fading lighter with depth,
-     * banded rows, a highlighted total row, and muted placeholders.
-     */
+    /** Dark headers, banded rows and a highlighted total row. */
     public static PivotTheme businessAnalytics() {
         LineStyle rule = new LineStyle(RULE, 0.5f);
 
@@ -77,7 +72,7 @@ public final class PivotThemes {
                         .padding(2f));
     }
 
-    /** No fills and hairline rules, for reports that will be photocopied. */
+    /** No fills and thin black rules. */
     public static PivotTheme minimal() {
         LineStyle rule = new LineStyle(Color.BLACK, 0.25f);
 

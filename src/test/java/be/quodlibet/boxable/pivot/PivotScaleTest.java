@@ -23,19 +23,10 @@ import be.quodlibet.boxable.pivot.render.PivotRenderResult;
 import be.quodlibet.boxable.pivot.style.PivotStyle;
 import be.quodlibet.boxable.pivot.style.PivotThemes;
 
-/**
- * Guards the row measuring that page planning relies on: it must agree with
- * drawing, so that Boxable never breaks a planned page itself, including in
- * the rare columns whose values wrap; and it must stay fast and light for
- * thousands of rows.
- */
+/** Tests that row measuring matches drawing and stays fast for many rows. */
 public class PivotScaleTest {
 
-    /**
-     * A column fixed narrower than its values makes them wrap, so rows grow
-     * taller: those columns are measured cell by cell, and pages must still
-     * break exactly where planned.
-     */
+    /** A narrow fixed column makes values wrap. */
     @Test
     public void wrappingValuesAreMeasuredSoPagesBreakWherePlanned() throws IOException {
         PDDocument document = new PDDocument();
@@ -56,11 +47,7 @@ public class PivotScaleTest {
         }
     }
 
-    /**
-     * A row taller than a whole page cannot be planned around: here one
-     * flagged cell is styled at a size that wraps it digit by digit. Boxable
-     * breaks it itself, and that break is reported, not hidden.
-     */
+    /** One flagged cell at 60pt makes its row taller than the page. */
     @Test(timeout = 60000)
     public void aRowTallerThanAPageIsReportedAsAnUnplannedBreak() throws IOException {
         PivotSchema schema = PivotSchema.builder()
@@ -94,11 +81,7 @@ public class PivotScaleTest {
         }
     }
 
-    /**
-     * Not a precise budget: a guard against measuring regressing to building
-     * every row of every panel. 5,000 rows across 8 panels took about 6s
-     * before; this allows generous headroom on a slow machine.
-     */
+    /** Guards against slow measuring; not a precise budget. */
     @Test
     public void fiveThousandRowsAcrossEightPanelsRenderPromptly() throws IOException {
         PivotModel model = largeModel(10, 10, 10);
@@ -122,7 +105,7 @@ public class PivotScaleTest {
         }
     }
 
-    /** regions x countries x 5 statuses x channels rows; 24 column leaves (2 years x 4 quarters x 3). */
+    /** regions x countries x 5 statuses x channels rows, 24 column leaves. */
     static PivotModel largeModel(int regions, int countries, int channels) {
         PivotSchema schema = PivotLargeRowsDemoTest.schema(Density.SPARSE);
         Random random = new Random(11);

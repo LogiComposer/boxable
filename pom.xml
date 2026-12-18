@@ -63,11 +63,7 @@
             <version>1.18.1</version>
             <type>jar</type>
         </dependency>
-        <!--
-            Test scope only. The pivot adapter takes an already parsed payload so
-            that the library itself stays free of a JSON dependency; Jackson is
-            here purely so the demo can read the sample payload from disk.
-        -->
+        <!-- Test only: reads the sample pivot payload. -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>

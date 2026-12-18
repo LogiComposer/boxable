@@ -64,7 +64,6 @@ public class RowModelTest {
         }
     }
 
-    /** Groups are a property of the data, so repeating every label does not change them. */
     @Test
     public void groupEndsDoNotDependOnRepeatedLabels() {
         List<RowModel.RowEntry> merged = model(false).getRows();

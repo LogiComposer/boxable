@@ -12,15 +12,7 @@ import be.quodlibet.boxable.pivot.Density;
 import be.quodlibet.boxable.pivot.PivotField;
 import be.quodlibet.boxable.pivot.PivotLimitException;
 
-/**
- * The tree of values along one axis of the pivot.
- * <p>
- * A {@link Density#SPARSE} axis contains only the paths present in the data; a
- * {@link Density#DENSE} axis contains every combination of the values observed
- * at each level. Density is chosen per axis because the right answer depends on
- * cardinality: expanding two statuses against four regions costs three extra
- * rows, while expanding a near unique order id multiplies the width by nine.
- */
+/** The tree of values along one pivot axis, sparse or dense. */
 public final class PivotAxis {
 
     private static final Comparator<String> NATURAL = new Comparator<String>() {
@@ -47,13 +39,7 @@ public final class PivotAxis {
         return build(fields, paths, density, UNLIMITED);
     }
 
-    /**
-     * @param maxLeaves
-     *            the most leaves the axis may have; a dense axis is checked
-     *            before its combinations are expanded
-     * @throws PivotLimitException
-     *             if the axis would have more leaves than that
-     */
+    /** @throws PivotLimitException if the axis would have more than maxLeaves leaves */
     public static PivotAxis build(List<PivotField> fields, Collection<List<String>> paths, Density density,
             int maxLeaves) {
         AxisNode root = density == Density.DENSE
@@ -64,7 +50,6 @@ public final class PivotAxis {
 
         List<AxisNode> leaves = new ArrayList<AxisNode>();
         if (root.getChildren().isEmpty()) {
-            // No data: an axis with no leaves still has a well defined depth.
             return new PivotAxis(fields, root, leaves);
         }
         root.index(0, leaves);
@@ -104,8 +89,7 @@ public final class PivotAxis {
             valuesByLevel.add(values);
         }
 
-        // Every combination of the observed values: checked before expanding, since
-        // three levels of 500 values would otherwise allocate 125 million nodes.
+        // Check the combination count before expanding.
         long combinations = 1;
         for (List<String> values : valuesByLevel) {
             combinations *= values.size();
@@ -148,7 +132,6 @@ public final class PivotAxis {
         return fields;
     }
 
-    /** Number of levels, one per field. */
     public int getDepth() {
         return fields.size();
     }
@@ -157,7 +140,7 @@ public final class PivotAxis {
         return root;
     }
 
-    /** The leaves in display order; one per path on this axis. */
+    /** Leaves in display order. */
     public List<AxisNode> getLeaves() {
         return leaves;
     }
@@ -166,7 +149,6 @@ public final class PivotAxis {
         return leaves.size();
     }
 
-    /** All nodes at one level, left to right. */
     public List<AxisNode> getNodesAtLevel(int level) {
         List<AxisNode> nodes = new ArrayList<AxisNode>();
         collectLevel(root, level, nodes);

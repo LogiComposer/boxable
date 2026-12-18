@@ -7,15 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A schema together with the records that populate it.
- * <p>
- * Each record's paths must match the schema: as many row labels as row fields
- * and as many column labels as column fields (a {@code $columnTotal} record has
- * an empty row path). Should two records name the same intersection, the later
- * one replaces the earlier, for its value, its flags and its column width
- * alike; {@link #getDuplicateRecordCount()} says how many were replaced.
- */
+/** A schema with its records; a later duplicate record replaces the earlier one. */
 public final class PivotModel {
 
     private final PivotSchema schema;
@@ -60,12 +52,11 @@ public final class PivotModel {
         return records;
     }
 
-    /** Records at a real row/column intersection. */
     public List<PivotRecord> getDataRecords() {
         return dataRecords;
     }
 
-    /** The {@code $columnTotal} records, one per column leaf, forming the total row. */
+    /** The {@code $columnTotal} records that form the total row. */
     public List<PivotRecord> getTotalRecords() {
         return totalRecords;
     }
@@ -74,7 +65,6 @@ public final class PivotModel {
         return !totalRecords.isEmpty();
     }
 
-    /** True when there is nothing to show: no data records and no totals. */
     public boolean isEmpty() {
         return records.isEmpty();
     }
@@ -96,10 +86,7 @@ public final class PivotModel {
             this.schema = schema;
         }
 
-        /**
-         * @throws IllegalArgumentException
-         *             if the record is null or its paths do not match the schema
-         */
+        /** @throws IllegalArgumentException if the record is null or does not match the schema */
         public Builder record(PivotRecord record) {
             validate(record, records.size());
             records.add(record);

@@ -11,10 +11,7 @@ import be.quodlibet.boxable.pivot.PivotModel;
 import be.quodlibet.boxable.pivot.PivotRecord;
 import be.quodlibet.boxable.pivot.PivotSchema;
 
-/**
- * Everything needed to render a pivot, resolved: both axes, the column and row
- * geometry, the panels, and an index for looking records up by intersection.
- */
+/** Resolved axes, geometry, panels and record lookup for one pivot. */
 public final class PivotLayout {
 
     private final PivotModel model;
@@ -23,11 +20,7 @@ public final class PivotLayout {
     private final ColumnModel columns;
     private final RowModel rows;
     private final List<PanelSplitter.Panel> panels;
-    /**
-     * Records indexed by row leaf, then column leaf: one array per row that
-     * has data, so a lookup is two array reads instead of building and hashing
-     * a list of every label, once per drawn cell.
-     */
+    /** Records by row leaf, then column leaf; null rows have no data. */
     private final PivotRecord[][] byLeaf;
     private final PivotRecord[] totalsByLeaf;
     private final Map<List<String>, Integer> rowLeafIndex;
@@ -71,7 +64,7 @@ public final class PivotLayout {
                 PivotAxis.UNLIMITED);
     }
 
-    /** As above, refusing either axis more than {@code maxAxisLeaves} leaves. */
+    /** Builds the layout, refusing an axis with more than maxAxisLeaves leaves. */
     public static PivotLayout build(PivotModel model, ColumnMetrics columnMetrics,
             RowModel.RowHeaderMetrics rowHeaderMetrics, boolean repeatItemLabels, String totalRowLabel,
             float printableWidth, int maxAxisLeaves) {
@@ -83,7 +76,7 @@ public final class PivotLayout {
             rowPaths.add(record.getRowPath());
             columnPaths.add(record.getColumnPath());
         }
-        // A column that only ever appears in a total still deserves a place on the axis.
+        // Include columns that appear only in totals.
         for (PivotRecord record : model.getTotalRecords()) {
             columnPaths.add(record.getColumnPath());
         }
@@ -111,7 +104,7 @@ public final class PivotLayout {
         return index;
     }
 
-    /** The record at one body row and measure column, or {@code null} where the data has none. */
+    /** The record for a body row and column, or null. */
     public PivotRecord recordAt(RowModel.RowEntry row, ColumnModel.LeafColumn column) {
         if (row.isTotalRow()) {
             return totalsByLeaf[column.getColumnLeaf().getLeafIndex()];
@@ -120,7 +113,7 @@ public final class PivotLayout {
         return cells == null ? null : cells[column.getColumnLeaf().getLeafIndex()];
     }
 
-    /** The record at one intersection, or {@code null} where the data has none. */
+    /** The record at an intersection, or null. */
     public PivotRecord recordAt(List<String> rowPath, List<String> columnPath) {
         Integer row = rowLeafIndex.get(rowPath);
         Integer column = columnLeafIndex.get(columnPath);
@@ -130,7 +123,7 @@ public final class PivotLayout {
         return byLeaf[row][column];
     }
 
-    /** The supplied total for one column, or {@code null} when none was sent. */
+    /** The total for a column, or null. */
     public PivotRecord totalFor(List<String> columnPath) {
         Integer column = columnLeafIndex.get(columnPath);
         return column == null ? null : totalsByLeaf[column];
@@ -164,7 +157,7 @@ public final class PivotLayout {
         return panels.size();
     }
 
-    /** Full width of the pivot as a single table, before any splitting. */
+    /** Width of the pivot before splitting into panels. */
     public float getUnsplitWidth() {
         return rows.getHeaderWidth() + columns.getTotalWidth();
     }

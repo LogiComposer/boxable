@@ -29,7 +29,7 @@ public class ColumnModelTest {
             PivotMeasure.of("unit_price", "Price", Aggregation.SUM).width(55f),
             PivotMeasure.of("total_revenue", "Revenue", Aggregation.SUM).width(55f));
 
-    /** Fixed widths, so the arithmetic under test is the layout's and not a font's. */
+    /** Fixed widths, so no font is involved. */
     private static class FixedMetrics implements ColumnMetrics {
 
         private final float labelWidth;
@@ -128,8 +128,6 @@ public class ColumnModelTest {
 
     @Test
     public void theInvariantSurvivesLabelsWiderThanTheirSpan() {
-        // 400pt labels far exceed a 3 x 55pt block, forcing the shortfall to be
-        // spread across the leaves at every level.
         ColumnModel model = build(new FixedMetrics(400f));
 
         for (List<ColumnModel.HeaderCell> level : model.getHeaderLevels()) {
@@ -179,8 +177,6 @@ public class ColumnModelTest {
 
     @Test
     public void aShortHeaderWidensExactlyAsBefore() {
-        // 10pt is far under 3 x 50pt, so the max width never enters into it,
-        // and the label never exceeds the leaf's own preferred width anyway.
         ColumnModel model = build(new FixedMetrics(10f, 10f, 50f));
 
         for (ColumnModel.LeafColumn column : model.getLeafColumns()) {
@@ -190,10 +186,7 @@ public class ColumnModelTest {
 
     @Test
     public void aHeaderWiderThanTheMaxColumnWidthWrapsInsteadOfGrowingWithoutLimit() {
-        // A 400pt single-line label would normally spread across a 3 x 55pt
-        // block, but a 50pt max column width means one line would need more
-        // than 3 x 50pt, so widening stops at the 90pt widest-word floor
-        // instead, well short of 400, and the header wraps the rest.
+        // With a 50pt max, widening stops at the 90pt widest-word floor.
         ColumnModel unlimited = build(new FixedMetrics(400f, 90f, Float.MAX_VALUE / 4f));
         ColumnModel capped = build(new FixedMetrics(400f, 90f, 50f));
 

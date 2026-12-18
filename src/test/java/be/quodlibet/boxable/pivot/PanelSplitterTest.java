@@ -27,7 +27,7 @@ public class PanelSplitterTest {
             PivotField.of("salesperson", "Salesperson"),
             PivotField.of("order_id", "Order"));
 
-    /** Five 55pt measures, so every block is exactly 275pt. */
+    /** Five 55pt measures, so each block is 275pt. */
     private static final List<PivotMeasure> MEASURES = Arrays.asList(
             PivotMeasure.of("units_sold", "Units", Aggregation.SUM).width(55f),
             PivotMeasure.of("unit_price", "Price", Aggregation.SUM).width(55f),
@@ -85,14 +85,7 @@ public class PanelSplitterTest {
         assertEquals(2750f, columns.getTotalWidth(), 0.001f);
     }
 
-    /**
-     * Counts reflect packing whole top-level product groups where they fit,
-     * only splitting a group into its salesperson/order children when the
-     * group cannot share a panel with anything else. That trades some of the
-     * old flat packing's density for groups that stay together, so a few
-     * widths now need one extra panel; see the class comment on
-     * {@link PanelSplitter}.
-     */
+    /** Whole top-level groups are kept together where they fit. */
     @Test
     public void panelCountsMatchThePlannedPageSizes() {
         assertEquals("A0 landscape", 1, panelCount(3330f));
@@ -161,11 +154,7 @@ public class PanelSplitterTest {
         assertEquals("", panels.get(0).getCaption());
     }
 
-    /**
-     * 300pt leaves 120pt after the row headers, less than one 275pt block, as
-     * on a narrow portrait page. The block's measures are divided across
-     * consecutive panels, two 55pt measures at a time, rather than failing.
-     */
+    /** 120pt is left after row headers, so measures split two per panel. */
     @Test
     public void aBlockWiderThanAPanelHasItsMeasuresSplitAcrossPanels() {
         ColumnModel columns = tenBlocks();
@@ -204,11 +193,7 @@ public class PanelSplitterTest {
         }
     }
 
-    /**
-     * Laptops has four orders (1100pt), too wide to share a 1004pt-available
-     * panel with anything else at this width, so it must be split into its
-     * two salesperson children (550pt each) rather than kept whole.
-     */
+    /** Laptops (1100pt) is too wide for 1004pt, so it splits by salesperson. */
     @Test
     public void aTopLevelGroupTooWideIsSplitIntoItsChildren() {
         List<PanelSplitter.Panel> panels = PanelSplitter.split(tenBlocks(), ROW_HEADER_WIDTH, 1184f);

@@ -5,45 +5,21 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Cuts a pivot's body rows into page-sized blocks, so that the renderer can
- * draw one table per page and knows which row opens each page.
- * <p>
- * Boxable breaks a long table by itself, but it only repeats header rows on
- * the new page, never the row group labels that were printed further up the
- * previous one, so a page could start with its Region and Country blank.
- * Planning the breaks here instead lets the first row of every page reprint
- * its labels. Each block is sized to fit with {@link #SLACK} to spare, so
- * Boxable never needs to break a planned table itself.
- * <p>
- * Pure arithmetic over measured heights: no PDFBox, so it is unit tested
- * directly.
+ * Plans which body rows go on which page.
+ * Boxable does not repeat row labels after its own page breaks, so breaks are planned here.
  */
 public final class RowPaginator {
 
-    /** Kept free below the last row of a block, so rounding never tips Boxable into a break. */
+    /** Spare space per page so rounding never triggers a Boxable break. */
     public static final float SLACK = 1f;
 
     private RowPaginator() {
     }
 
     /**
-     * @param heights
-     *            height of each body row as drawn mid-page
-     * @param firstHeights
-     *            height of each body row when it opens a page; at least
-     *            {@code heights[i]}, and taller when its reprinted labels wrap
-     * @param lastIsTotal
-     *            whether the last row is the total row, which is never left
-     *            alone on a page
-     * @param firstSpace
-     *            body space left on the current page, below the table's
-     *            header; zero or less when the table cannot start there
-     * @param fullSpace
-     *            body space on a fresh page, below the table's header
-     * @param minRowsOnFirstPage
-     *            the table starts on a fresh page rather than open with fewer
-     *            than this many rows on the current one; rows the table does
-     *            not have count at {@code nominalRowHeight}
+     * @param firstHeights row heights when a row opens a page, with reprinted labels
+     * @param firstSpace space left on the current page; zero or less means start a new page
+     * @param minRowsOnFirstPage start a new page if fewer rows than this fit on the current one
      */
     public static Plan plan(float[] heights, float[] firstHeights, boolean lastIsTotal, float firstSpace,
             float fullSpace, int minRowsOnFirstPage, float nominalRowHeight) {
@@ -91,11 +67,7 @@ public final class RowPaginator {
         return required <= space - SLACK;
     }
 
-    /**
-     * A last page holding nothing but the total row takes one data row from
-     * the page before, provided the two fit a page together; otherwise the
-     * total stays alone rather than overfill its page.
-     */
+    /** Moves one data row onto a last page that holds only the total row, if it fits. */
     private static void keepTotalRowCompany(List<Block> blocks, boolean lastIsTotal, float[] heights,
             float[] firstHeights, float fullSpace) {
         int n = blocks.size();
@@ -112,7 +84,7 @@ public final class RowPaginator {
         }
     }
 
-    /** The planned blocks, and whether the first one starts on a fresh page. */
+    /** The planned blocks and whether the first starts on a new page. */
     public static final class Plan {
 
         private final boolean startsOnNewPage;
@@ -123,7 +95,6 @@ public final class RowPaginator {
             this.blocks = Collections.unmodifiableList(blocks);
         }
 
-        /** True when the first block could not open on the current page. */
         public boolean startsOnNewPage() {
             return startsOnNewPage;
         }
@@ -133,7 +104,7 @@ public final class RowPaginator {
         }
     }
 
-    /** One page's rows: indices {@code [start, end)} into the body rows. */
+    /** One page's rows, from start inclusive to end exclusive. */
     public static final class Block {
 
         private final int start;

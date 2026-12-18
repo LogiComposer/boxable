@@ -21,23 +21,7 @@ import be.quodlibet.boxable.pivot.layout.PivotLayout;
 import be.quodlibet.boxable.pivot.layout.RowModel;
 import be.quodlibet.boxable.pivot.style.PivotStyle;
 
-/**
- * Measures row heights for page planning without building the pivot's rows.
- * A row is as tall as its tallest cell, and:
- * <ul>
- * <li>row header cells are the same on every panel, and repeat the same few
- * labels, so each distinct (level, label, style, rules) is measured once and
- * cached;</li>
- * <li>a data cell never wraps, because its column was sized to its widest
- * value, so its height depends only on its style: measured once per measure
- * and column width. Only a column whose widest value may not fit (a fixed
- * width, the maximum width clamp, or a bolder flagged style) is measured cell
- * by cell.</li>
- * </ul>
- * Each measurement builds one cell on a scratch table and clears it straight
- * away, so memory stays flat however many rows the pivot has. One measurer
- * serves one render; any drift from drawing is caught after each table draws.
- */
+/** Measures row heights for page planning, caching repeated cells. */
 final class RowMeasurer {
 
     private final RenderSettings settings;
@@ -48,7 +32,7 @@ final class RowMeasurer {
     private final BaseTable table;
     private final Map<String, Float> cache = new HashMap<String, Float>();
 
-    /** @param scratch a document that is never saved; the caller closes it */
+    /** @param scratch unsaved document; the caller closes it */
     RowMeasurer(CellWriter writer, PivotSizer.Sized sized, PDDocument scratch) throws IOException {
         this.settings = writer.settings();
         this.writer = writer;
@@ -106,11 +90,7 @@ final class RowMeasurer {
         return metrics;
     }
 
-    /**
-     * The tallest row header cell of a row, measured with the bottom rule
-     * present: whether the row ends a page is not known yet, and assuming the
-     * rule can only overestimate.
-     */
+    /** Tallest row header cell, measured with the bottom rule to stay safe. */
     private float rowHeaderHeight(PivotLayout layout, RowModel.RowEntry entry, boolean firstOnPage) {
         RowModel rows = layout.getRows();
         if (entry.isTotalRow()) {
@@ -127,11 +107,7 @@ final class RowMeasurer {
         return tallest;
     }
 
-    /**
-     * For one column: the tallest single-line data cell any layer of the theme
-     * can produce, and the widest horizontal padding plus borders, which
-     * together with the widest value says whether a value may wrap.
-     */
+    /** Tallest single-line data cell height and widest padding plus borders for a column. */
     private float[] dataCellBounds(ColumnModel.LeafColumn column) {
         String key = "data|" + column.getMeasure().getId() + "|" + column.getWidth();
         Float height = cache.get(key);
@@ -154,7 +130,7 @@ final class RowMeasurer {
         return new float[] { height, padding };
     }
 
-    /** Every layer a data cell of this measure can resolve to, one at a time and all together. */
+    /** Every style a data cell of this measure can resolve to. */
     private List<PivotStyle> candidateDataStyles(String measureId) {
         List<String> ppeRuleIds = writer.ppeRuleIds();
         List<List<String>> ppeSets = new ArrayList<List<String>>();
@@ -200,7 +176,7 @@ final class RowMeasurer {
     }
 
     float captionHeight(String caption, float width) {
-        // The caption row is created at the header row height, so that is its floor, not the body's.
+        // Caption floor is the header row height, not the body row height.
         String key = "caption|" + width + "|" + caption;
         Float height = cache.get(key);
         if (height == null) {

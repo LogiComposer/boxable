@@ -19,10 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import be.quodlibet.boxable.pivot.adapter.VisPayloadAdapter;
 
-/**
- * The axis split is the detail this whole feature rests on, so it is pinned
- * here against the real payload.
- */
+/** Tests the adapter against a real payload. */
 public class VisPayloadAdapterTest {
 
     private static Map<String, Object> payload;

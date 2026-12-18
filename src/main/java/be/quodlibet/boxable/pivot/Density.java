@@ -1,14 +1,11 @@
 package be.quodlibet.boxable.pivot;
 
-/**
- * Whether an axis renders only the paths present in the data, or the full
- * cartesian product of the values observed at each of its levels.
- */
+/** How many value combinations an axis shows. */
 public enum Density {
 
-    /** Only the paths actually present in the data. */
+    /** Only paths present in the data. */
     SPARSE,
 
-    /** Every combination of the observed values, with empty intersections rendered blank. */
+    /** Every combination of observed values; empty cells are blank. */
     DENSE
 }

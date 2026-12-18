@@ -6,25 +6,7 @@ import java.util.List;
 
 import be.quodlibet.boxable.pivot.PivotTooWideException;
 
-/**
- * Breaks a pivot that is wider than the page into panels, each rendered as its
- * own report table.
- * <p>
- * Splitting prefers to keep a whole top-level column group (an
- * {@link AxisNode} at level 0 of the column axis) on one panel, since a group
- * split across panels is harder to read than one that simply continues on the
- * next table. A group is only divided when it does not fit on a panel by
- * itself, in which case its children are packed the same way, recursively,
- * down to individual {@link ColumnModel.ColumnBlock}s. A block's measures
- * stay together whenever the block fits a panel on its own; only a block
- * wider than a whole panel, as happens on narrow portrait or small pages, has
- * its measures divided across consecutive panels, so that every supported
- * page size and orientation can render rather than fail.
- * <p>
- * Every panel repeats the row header columns, and because panels divide the
- * columns rather than the rows, each one carries the whole body including the
- * total row.
- */
+/** Splits a pivot wider than the page into panels, keeping column groups together where they fit. */
 public final class PanelSplitter {
 
     private PanelSplitter() {
@@ -69,16 +51,11 @@ public final class PanelSplitter {
         return panels;
     }
 
-    /**
-     * The column axis's level-0 nodes, each turned into a packable unit; a
-     * node too wide to ever share a panel with anything else is expanded into
-     * its children instead, recursively.
-     */
+    /** Top-level column groups; a group too wide for one panel is expanded into its children. */
     private static List<Group> topLevelGroups(ColumnModel columns, List<ColumnModel.ColumnBlock> blocks,
             float availableForColumns) {
         List<Group> groups = new ArrayList<Group>();
         if (columns.getAxis().getDepth() == 0) {
-            // No column fields: every block is already its own top-level unit.
             for (ColumnModel.ColumnBlock block : blocks) {
                 groups.add(new Group(block.getColumns(), block.getWidth()));
             }
@@ -90,11 +67,6 @@ public final class PanelSplitter {
         return groups;
     }
 
-    /**
-     * Adds {@code node} as one group when it fits (or cannot be split
-     * further), otherwise recurses into its children so the caller receives
-     * the widest units that still have a chance of sharing a panel.
-     */
     private static void appendFlattened(AxisNode node, List<ColumnModel.ColumnBlock> blocks,
             float availableForColumns, List<Group> into) {
         List<ColumnModel.ColumnBlock> span = blocks.subList(node.getLeafIndex(),
@@ -122,15 +94,7 @@ public final class PanelSplitter {
         return total;
     }
 
-    /**
-     * Only an atomic group (one column leaf) can still be wider than a panel
-     * here, since a composed group was only kept together because it already
-     * fit. Such a block has its measures packed across consecutive panels
-     * instead, so narrow pages render rather than fail. A single measure
-     * column that cannot fit even alone is still reported, named so the
-     * caller knows which column or page size to change, because clipping it
-     * at the page edge would be silent.
-     */
+    /** Divides a block wider than a panel across panels; throws if one measure column cannot fit. */
     private static List<Group> splitOversizedBlocks(List<Group> groups, float printableWidth,
             float availableForColumns) {
         List<Group> result = new ArrayList<Group>(groups.size());
@@ -163,7 +127,7 @@ public final class PanelSplitter {
         return result;
     }
 
-    /** A contiguous run of columns considered for packing as a single unit. */
+    /** A run of columns packed as one unit. */
     private static final class Group {
 
         private final List<ColumnModel.LeafColumn> columns;
@@ -175,7 +139,7 @@ public final class PanelSplitter {
         }
     }
 
-    /** One physical report table: the row headers plus a slice of the columns. */
+    /** One report table: the row headers plus a slice of the columns. */
     public static final class Panel {
 
         private final int index;
@@ -199,7 +163,6 @@ public final class PanelSplitter {
                     : this.columns.get(this.columns.size() - 1).getIndex();
         }
 
-        /** Groups consecutive columns by leaf, so a partly placed leaf holds only its share. */
         private static List<ColumnModel.ColumnBlock> blocksOf(List<ColumnModel.LeafColumn> columns) {
             List<ColumnModel.ColumnBlock> blocks = new ArrayList<ColumnModel.ColumnBlock>();
             List<ColumnModel.LeafColumn> run = new ArrayList<ColumnModel.LeafColumn>();
@@ -229,10 +192,7 @@ public final class PanelSplitter {
             return total;
         }
 
-        /**
-         * The column leaves on this panel. A leaf whose measures were divided
-         * across panels appears on each of them, holding only its own share.
-         */
+        /** Column leaves on this panel; a divided leaf holds only its share. */
         public List<ColumnModel.ColumnBlock> getBlocks() {
             return blocks;
         }
@@ -241,19 +201,13 @@ public final class PanelSplitter {
             return columns;
         }
 
-        /**
-         * Whether {@code column} was placed on this panel. Panels are built
-         * from contiguous runs of blocks, so every leaf column's index falls
-         * in exactly one panel's {@code [firstColumnIndex, lastColumnIndex]}
-         * range; this is an O(1) replacement for a linear search that would
-         * otherwise be run once per header cell per panel.
-         */
+        /** Panels hold contiguous columns, so an index range check is enough. */
         public boolean contains(ColumnModel.LeafColumn column) {
             int i = column.getIndex();
             return i >= firstColumnIndex && i <= lastColumnIndex;
         }
 
-        /** True when at least one column of {@code headerCell} is on an earlier panel. */
+        /** True when part of the header cell is on an earlier panel. */
         public boolean isContinuationOf(ColumnModel.HeaderCell headerCell) {
             List<ColumnModel.LeafColumn> spanned = headerCell.getSpannedColumns();
             return !spanned.isEmpty() && spanned.get(0).getIndex() < firstColumnIndex;

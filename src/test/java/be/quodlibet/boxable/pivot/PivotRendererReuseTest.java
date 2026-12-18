@@ -25,10 +25,7 @@ import be.quodlibet.boxable.pivot.style.PivotTheme;
 import be.quodlibet.boxable.pivot.style.PivotThemes;
 import be.quodlibet.boxable.pivot.style.RowGroupScope;
 
-/**
- * A renderer holds no state between renders, and works from its own copy of
- * the options and theme, which are validated when it is made.
- */
+/** Tests renderer reuse, option copying and option validation. */
 public class PivotRendererReuseTest {
 
     private static final PivotModel MODEL = PivotLargeRowsDemoTest.model(Density.SPARSE);
@@ -41,8 +38,6 @@ public class PivotRendererReuseTest {
     private static PivotRenderResult render(PivotTableRenderer renderer, PDDocument document) throws IOException {
         return renderer.render(document);
     }
-
-    // R7: no state between calls
 
     @Test
     public void renderingTwiceWithOneRendererGivesTheSameResult() throws IOException {
@@ -64,7 +59,6 @@ public class PivotRendererReuseTest {
         }
     }
 
-    /** A render that had to shrink the font used to leave it shrunk for the next measurement. */
     @Test
     public void aShrunkRenderDoesNotChangeALaterMeasurement() throws IOException {
         PivotTableRenderer renderer = new PivotTableRenderer(a6Portrait());
@@ -77,8 +71,6 @@ public class PivotRendererReuseTest {
         }
         assertEquals(before, renderer.measureUnsplitWidth(), 0f);
     }
-
-    // M2: a renderer works from its own copy
 
     @Test
     public void changingTheOptionsAfterwardsDoesNotChangeTheRenderer() throws IOException {
@@ -108,7 +100,6 @@ public class PivotRendererReuseTest {
                 .pageSize(PageSize.A4.of(PageSize.Orientation.LANDSCAPE)).title("Orders"));
         float pages = pagesOf(renderer);
 
-        // A caption this large would push rows onto more pages, were it seen.
         caption.fontSize(60f);
         assertEquals(pages, pagesOf(renderer), 0f);
     }
@@ -147,8 +138,6 @@ public class PivotRendererReuseTest {
         assertNotSame(original.resolveCaption(), copy.resolveCaption());
     }
 
-    // R8: options are validated
-
     @Test
     public void invalidOptionValuesAreRejectedWhenSet() {
         PivotRenderOptions options = new PivotRenderOptions();
@@ -173,10 +162,7 @@ public class PivotRendererReuseTest {
         assertRejected(() -> new PivotTableRenderer(new PivotRenderOptions()), "model");
     }
 
-    /**
-     * The documented contract: a fixed width is not held to the minimum
-     * column width; only header labels may widen it, to fit their words.
-     */
+    /** A fixed width may be below the minimum column width. */
     @Test
     public void aFixedColumnWidthIsUsedExactly() throws IOException {
         PDDocument document = new PDDocument();

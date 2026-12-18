@@ -11,11 +11,7 @@ import be.quodlibet.boxable.FontSet;
 import be.quodlibet.boxable.pivot.PivotModel;
 import be.quodlibet.boxable.pivot.style.PivotTheme;
 
-/**
- * An immutable, validated copy of {@link PivotRenderOptions}, taken when a
- * renderer is created. Changing the options, or the theme they hold,
- * afterwards does not affect a renderer already made from them.
- */
+/** Immutable, validated copy of the render options. */
 final class RenderSettings {
 
     final PivotModel model;

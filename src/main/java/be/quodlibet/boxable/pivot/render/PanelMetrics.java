@@ -2,7 +2,7 @@ package be.quodlibet.boxable.pivot.render;
 
 import java.util.List;
 
-/** Measured heights for one panel, or the tallest across several. Holds no Boxable rows. */
+/** Measured row heights for one panel or several. */
 final class PanelMetrics {
 
     private final RowMeasurer measurer;
@@ -26,7 +26,7 @@ final class PanelMetrics {
         this.parts = parts;
     }
 
-    /** Row by row, the tallest of several panels: for panels that share their page breaks. */
+    /** Per-row maximum across panels that share page breaks. */
     static PanelMetrics tallest(List<PanelMetrics> all) {
         PanelMetrics first = all.get(0);
         float[] heights = first.heights.clone();
@@ -44,12 +44,11 @@ final class PanelMetrics {
         return new PanelMetrics(first.measurer, 0f, levels, last, heights, firstHeights, first.dataRows, all);
     }
 
-    /** True when the body ends with the total row. */
     boolean lastIsTotal() {
         return heights.length > dataRows;
     }
 
-    /** Height of a caption row holding this text, at this panel's width (the widest part's, when several). */
+    /** Caption row height; the tallest part when there are several. */
     float captionHeight(String caption) {
         if (caption.isEmpty()) {
             return 0f;

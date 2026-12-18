@@ -6,17 +6,7 @@ import java.util.List;
 
 import be.quodlibet.boxable.pivot.PivotMeasure;
 
-/**
- * The column geometry of a pivot: the ordered leaf columns, the blocks they
- * group into, and the header matrix above them.
- * <p>
- * Boxable does not cross check widths between rows, and the last cell of a row
- * has its border stretched to the table edge while its content is not, so a
- * header level whose widths do not sum to the widths below it misaligns
- * silently. Every header cell's width is therefore computed <em>as</em> the sum
- * of the leaf widths it spans, which makes the invariant hold by construction
- * rather than by care.
- */
+/** Column widths, column blocks and the header matrix of a pivot. */
 public final class ColumnModel {
 
     private final PivotAxis axis;
@@ -63,12 +53,7 @@ public final class ColumnModel {
         return new ColumnModel(axis, measures, leafColumns, blocks, headerLevels, totalWidth);
     }
 
-    /**
-     * The measure label sits directly over its own column, so it widens only
-     * that one, up to the point where the column would exceed the configured
-     * maximum; beyond that the label is left to wrap instead of growing the
-     * column further.
-     */
+    /** Widens each column to fit its measure label, up to the maximum width. */
     private static void widenForMeasureLabels(List<LeafColumn> leafColumns, int measureLevel,
             ColumnMetrics metrics) {
         for (LeafColumn column : leafColumns) {
@@ -81,15 +66,7 @@ public final class ColumnModel {
         }
     }
 
-    /**
-     * A node's label sits over every leaf beneath it, so a label wider than the
-     * span is absorbed by spreading the shortfall across those leaves, up to
-     * the point where the span could hold the label on one line within each
-     * leaf's maximum width; beyond that the label is left to wrap in the
-     * header cell instead of widening the columns without limit. Levels are
-     * walked deepest first, because widening a deep node also widens its
-     * ancestors' spans.
-     */
+    /** Spreads extra width for wide node labels across the leaves below, deepest level first. */
     private static void widenForNodeLabels(PivotAxis axis, List<LeafColumn> leafColumns, int measureCount,
             ColumnMetrics metrics) {
         for (int level = axis.getDepth() - 1; level >= 0; level--) {
@@ -112,12 +89,7 @@ public final class ColumnModel {
         }
     }
 
-    /**
-     * Widens to fit the label on one line only while every leaf in the span
-     * would stay within its maximum width; past that point widening stops at
-     * the label's widest word (or the span's current width, if that is
-     * already wider), and the header cell wraps the remaining text.
-     */
+    /** One-line label width if it fits within the maximum, otherwise the widest word so the label wraps. */
     private static float widenTarget(float singleLineWidth, float currentWidth, int leafCount, String label,
             int level, ColumnMetrics metrics) {
         if (singleLineWidth <= leafCount * metrics.maxColumnWidth()) {
@@ -171,20 +143,16 @@ public final class ColumnModel {
         return measures;
     }
 
-    /** Every measure column, left to right. */
     public List<LeafColumn> getLeafColumns() {
         return leafColumns;
     }
 
-    /** One block per column leaf; the unit that panel splitting keeps together. */
+    /** One block per column leaf; panel splitting keeps a block together. */
     public List<ColumnBlock> getBlocks() {
         return blocks;
     }
 
-    /**
-     * The header rows, outermost field first, with the measure labels last.
-     * Always {@code axis.getDepth() + 1} levels.
-     */
+    /** Header rows, outermost first, measure labels last. */
     public List<List<HeaderCell>> getHeaderLevels() {
         return headerLevels;
     }
@@ -238,7 +206,7 @@ public final class ColumnModel {
         }
     }
 
-    /** One column leaf together with all its measures. */
+    /** One column leaf with all its measures. */
     public static final class ColumnBlock {
 
         private final AxisNode leaf;

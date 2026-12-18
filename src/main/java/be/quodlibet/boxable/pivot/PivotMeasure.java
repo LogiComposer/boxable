@@ -2,12 +2,9 @@ package be.quodlibet.boxable.pivot;
 
 import be.quodlibet.boxable.HorizontalAlignment;
 
-/**
- * A measure column, repeated beneath every leaf of the column axis.
- */
+/** A measure column, repeated under every column leaf. */
 public final class PivotMeasure {
 
-    /** Wide enough for a formatted currency value at the default 8pt font. */
     public static final float DEFAULT_WIDTH = 55f;
 
     private final String id;

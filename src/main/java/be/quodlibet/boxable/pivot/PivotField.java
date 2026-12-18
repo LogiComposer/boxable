@@ -2,9 +2,7 @@ package be.quodlibet.boxable.pivot;
 
 import java.util.Comparator;
 
-/**
- * One dimension of the row or column axis.
- */
+/** One dimension of the row or column axis. */
 public final class PivotField {
 
     private final String id;
@@ -23,16 +21,13 @@ public final class PivotField {
         return new PivotField(id, label);
     }
 
-    /**
-     * Orders this field's values on the axis. Without one the values sort
-     * lexicographically, which is rarely what calendar or status dimensions want.
-     */
+    /** Orders this field's values; the default is lexicographic. */
     public PivotField orderedBy(Comparator<String> comparator) {
         this.comparator = comparator;
         return this;
     }
 
-    /** Fixes the display order explicitly; values not listed sort last, lexicographically. */
+    /** Values not listed sort last, lexicographically. */
     public PivotField orderedBy(final java.util.List<String> order) {
         return orderedBy(new Comparator<String>() {
             @Override
@@ -61,7 +56,7 @@ public final class PivotField {
         return label;
     }
 
-    /** May be {@code null}, meaning lexicographic order. */
+    /** Null means lexicographic order. */
     public Comparator<String> getComparator() {
         return comparator;
     }

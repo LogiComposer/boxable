@@ -13,10 +13,7 @@ import be.quodlibet.boxable.pivot.style.PivotTheme;
 import be.quodlibet.boxable.pivot.style.PivotThemes;
 import be.quodlibet.boxable.utils.FontUtils;
 
-/**
- * Everything the renderer needs beyond the model itself, with defaults chosen
- * for a wide landscape report.
- */
+/** Render settings for a pivot, with defaults for a wide landscape report. */
 public final class PivotRenderOptions {
 
     PivotModel model;
@@ -36,24 +33,15 @@ public final class PivotRenderOptions {
     boolean repeatItemLabels;
     String title;
 
-    /** Vertical gap between a panel and the continuation panel below it. */
     float panelGap = 50f;
-    /** A continuation panel starts on a new page rather than leaving fewer than this many data rows before the bottom margin. */
     int minBodyRowsBeforeBreak = 3;
-    /** Floor for the font-shrink fallback; below this the original "too wide" error is thrown instead. */
     float minFontSize = 5f;
-    /** Sequence of pages when the pivot splits both across and down. */
     PageOrder pageOrder = PageOrder.DOWN_THEN_OVER;
-    /** Appended to a row label reprinted at the top of a page because its group continues there. */
     String continuedLabelSuffix = " (cont.)";
-    /** Printed in place of the pivot when the model has no records; null prints nothing. */
     String noDataMessage = "No data";
-    /** Throw instead of counting when Boxable breaks a planned page itself. */
     boolean strictPagination;
-    /** Most leaves either axis may have; guards against a dense axis multiplying out of memory. */
     int maxAxisLeaves = DEFAULT_MAX_AXIS_LEAVES;
 
-    /** Default for {@link #maxAxisLeaves(int)}. */
     public static final int DEFAULT_MAX_AXIS_LEAVES = 1000000;
     final Map<List<String>, Float> columnWidthOverrides = new HashMap<List<String>, Float>();
 
@@ -117,7 +105,7 @@ public final class PivotRenderOptions {
         return this;
     }
 
-    /** Shown where the payload supplies no value; defaults to {@code n/a}. */
+    /** Shown where a value is missing. */
     public PivotRenderOptions notAvailablePlaceholder(String placeholder) {
         this.notAvailablePlaceholder = placeholder;
         return this;
@@ -128,7 +116,7 @@ public final class PivotRenderOptions {
         return this;
     }
 
-    /** Prints every row header label instead of merging repeats down the group. */
+    /** Prints every row label instead of merging repeats. */
     public PivotRenderOptions repeatItemLabels(boolean repeatItemLabels) {
         this.repeatItemLabels = repeatItemLabels;
         return this;
@@ -139,32 +127,25 @@ public final class PivotRenderOptions {
         return this;
     }
 
-    /** Gap left below a panel before its continuation panel starts on the same page. */
+    /** Gap between a panel and the next panel on the same page. */
     public PivotRenderOptions panelGap(float panelGap) {
         this.panelGap = nonNegative(panelGap, "panelGap");
         return this;
     }
 
-    /** A continuation panel moves to a new page rather than leaving fewer than this many rows of room. */
+    /** A panel starts a new page if fewer rows than this would fit. */
     public PivotRenderOptions minBodyRowsBeforeBreak(int minBodyRowsBeforeBreak) {
         this.minBodyRowsBeforeBreak = atLeastOne(minBodyRowsBeforeBreak, "minBodyRowsBeforeBreak");
         return this;
     }
 
-    /** Floor for the automatic font-shrink fallback; below this the pivot reports an error instead. */
+    /** Smallest font the shrink fallback may use before failing. */
     public PivotRenderOptions minFontSize(float minFontSize) {
         this.minFontSize = positive(minFontSize, "minFontSize");
         return this;
     }
 
-    /**
-     * Fixes the width of every measure column under one column path, instead
-     * of sizing it to its content. The width is not held to
-     * {@code [minColumnWidth, maxColumnWidth]}, so it may be narrower than the
-     * minimum; values wider than it wrap, and their rows grow taller. Column
-     * header labels above it may still widen it, as they widen any column,
-     * just enough to fit their words.
-     */
+    /** Fixes the width of the measure columns under one column path; min and max widths do not apply. */
     public PivotRenderOptions columnWidth(List<String> columnPath, float width) {
         if (columnPath == null) {
             throw new IllegalArgumentException("columnWidth needs a column path");
@@ -202,51 +183,31 @@ public final class PivotRenderOptions {
         return value;
     }
 
-    /** Sequence of pages when the pivot splits both across and down; defaults to down, then over. */
+    /** Page order when the pivot splits both across and down. */
     public PivotRenderOptions pageOrder(PageOrder pageOrder) {
         this.pageOrder = pageOrder == null ? PageOrder.DOWN_THEN_OVER : pageOrder;
         return this;
     }
 
-    /**
-     * Appended to a row group label that is reprinted on the first row of a
-     * page because the group continues from the page before; defaults to
-     * {@code " (cont.)"}. An empty string reprints the plain label.
-     */
+    /** Added to a row label repeated at the top of a page; null means no suffix. */
     public PivotRenderOptions continuedLabelSuffix(String continuedLabelSuffix) {
         this.continuedLabelSuffix = continuedLabelSuffix == null ? "" : continuedLabelSuffix;
         return this;
     }
 
-    /**
-     * Printed, below the title if there is one, when the model has no records
-     * at all; defaults to {@code "No data"}. {@code null} draws nothing, so
-     * the render adds no pages.
-     */
+    /** Printed when the model has no records; null draws nothing. */
     public PivotRenderOptions noDataMessage(String noDataMessage) {
         this.noDataMessage = noDataMessage;
         return this;
     }
 
-    /**
-     * Pages are planned so that Boxable never breaks one itself; when it must
-     * (a row taller than a page), the page after opens without its row labels.
-     * By default such breaks are counted in
-     * {@link PivotRenderResult#unplannedPageBreaks()}; in strict mode the first
-     * one throws a {@link be.quodlibet.boxable.pivot.PivotPaginationException}
-     * instead.
-     */
+    /** Throws PivotPaginationException on an unplanned page break instead of counting it. */
     public PivotRenderOptions strictPagination(boolean strictPagination) {
         this.strictPagination = strictPagination;
         return this;
     }
 
-    /**
-     * The most leaves (body rows, or column groups) either axis may have;
-     * beyond it rendering fails at once with a
-     * {@link be.quodlibet.boxable.pivot.PivotLimitException} instead of running
-     * out of memory. Defaults to {@value #DEFAULT_MAX_AXIS_LEAVES}.
-     */
+    /** Most leaves either axis may have; more throws PivotLimitException. */
     public PivotRenderOptions maxAxisLeaves(int maxAxisLeaves) {
         if (maxAxisLeaves < 1) {
             throw new IllegalArgumentException("maxAxisLeaves must be at least 1, was " + maxAxisLeaves);

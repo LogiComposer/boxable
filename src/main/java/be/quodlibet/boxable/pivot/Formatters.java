@@ -4,12 +4,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
-/**
- * Ready made {@link ValueFormatter} implementations.
- * <p>
- * All numeric formatters use {@link Locale#ROOT} so that output does not vary
- * with the machine's default locale.
- */
+/** Ready-made value formatters; numbers use {@link Locale#ROOT}. */
 public final class Formatters {
 
     private Formatters() {
@@ -43,12 +38,9 @@ public final class Formatters {
         return pattern(pattern);
     }
 
-    /**
-     * A formatter backed by a {@link DecimalFormat} pattern. Non numeric values
-     * fall back to {@link String#valueOf(Object)}.
-     */
+    /** Formats numbers with a DecimalFormat pattern; other values use String.valueOf. */
     public static ValueFormatter pattern(final String pattern) {
-        // DecimalFormat is not thread safe, so each thread gets its own instance.
+        // DecimalFormat is not thread safe.
         final ThreadLocal<DecimalFormat> formats = new ThreadLocal<DecimalFormat>() {
             @Override
             protected DecimalFormat initialValue() {

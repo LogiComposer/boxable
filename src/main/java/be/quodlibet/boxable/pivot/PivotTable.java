@@ -21,23 +21,10 @@ import be.quodlibet.boxable.pivot.style.RowGroupRule;
 import be.quodlibet.boxable.pivot.style.RowGroupScope;
 
 /**
- * Renders a crosstab as one or more report tables.
- * <p>
- * Despite the name this is <em>not</em> a subclass of
- * {@link be.quodlibet.boxable.Table}. Boxable's drawing pipeline is private
- * below {@code draw()}, so a pivot composes ordinary rows and cells onto plain
- * {@link be.quodlibet.boxable.BaseTable} instances instead of overriding it.
- * When the pivot is wider than the page it is emitted as several tables, each
- * repeating the row header columns.
+ * Renders a pivot model as one or more Boxable tables.
  *
  * <pre>
- * PivotTable.builder()
- *         .model(model)
- *         .pageSize(PageSize.A2, Orientation.LANDSCAPE)
- *         .theme(PivotThemes.businessAnalytics())
- *         .ppeRule("_75bb24a1_0", PivotStyle.create().fillColor(highlight))
- *         .build()
- *         .renderTo(document);
+ * PivotTable.builder().model(model).build().renderTo(document);
  * </pre>
  */
 public final class PivotTable {
@@ -67,7 +54,7 @@ public final class PivotTable {
         return new PivotTableRenderer(options).render(document);
     }
 
-    /** The options this pivot will render with, after any automatic page sizing. */
+    /** Render options, after any automatic page sizing. */
     public PivotRenderOptions getOptions() {
         return options;
     }
@@ -101,10 +88,7 @@ public final class PivotTable {
             return pageSize(pageSize.of(orientation));
         }
 
-        /**
-         * Picks the smallest of the given sizes that renders the pivot as a single
-         * table, falling back to the largest and splitting when none of them can.
-         */
+        /** Picks the smallest size that fits the pivot unsplit, else the largest. */
         public Builder autoPageSize(PageSize.Orientation orientation, PageSize... candidates) {
             this.autoCandidates = candidates.clone();
             this.autoOrientation = orientation;
@@ -158,77 +142,61 @@ public final class PivotTable {
             return this;
         }
 
-        /**
-         * The order pages print in when the pivot splits both across into
-         * panels and down into pages; {@link PageOrder#DOWN_THEN_OVER} by default.
-         */
+        /** Page print order when the pivot splits both ways; DOWN_THEN_OVER by default. */
         public Builder pageOrder(PageOrder pageOrder) {
             options.pageOrder(pageOrder);
             return this;
         }
 
-        /**
-         * Suffix for a row group label reprinted at the top of a page because
-         * the group continues there; {@code " (cont.)"} by default, empty for
-         * the plain label.
-         */
+        /** Suffix for a row group label repeated on a new page; " (cont.)" by default. */
         public Builder continuedLabelSuffix(String suffix) {
             options.continuedLabelSuffix(suffix);
             return this;
         }
 
-        /** Gap left below a panel before its continuation panel starts on the same page. */
+        /** Gap between panels on the same page. */
         public Builder panelGap(float panelGap) {
             options.panelGap(panelGap);
             return this;
         }
 
-        /** A continuation panel moves to a new page rather than leaving fewer than this many rows of room. */
+        /** Fewest body rows a panel needs to start on the current page. */
         public Builder minBodyRowsBeforeBreak(int minBodyRowsBeforeBreak) {
             options.minBodyRowsBeforeBreak(minBodyRowsBeforeBreak);
             return this;
         }
 
-        /** Floor for the automatic font-shrink fallback used when a column cannot otherwise fit. */
+        /** Smallest font size the auto-shrink may use. */
         public Builder minFontSize(float minFontSize) {
             options.minFontSize(minFontSize);
             return this;
         }
 
-        /**
-         * Styles the cells of any intersection whose {@code ppe} flag of this name
-         * is explicitly true. Order of declaration is the order rules are layered.
-         */
+        /** Styles cells whose named ppe flag is true; rules layer in declaration order. */
         public Builder ppeRule(String ruleId, PivotStyle style) {
             ppeRules.put(ruleId, style);
             return this;
         }
 
-        /**
-         * Colors a row group of the given row field (for example
-         * {@code "region"}) when any record inside it has the named {@code ppe}
-         * flag explicitly true. The scope says whether only the group's label
-         * column is colored, or the whole band of its rows. Rules layer in
-         * declaration order, after any the theme already has.
-         */
+        /** Colors a row group when any record in it has the named ppe flag true. */
         public Builder rowGroupRule(String fieldId, String ppeRuleId, PivotStyle style, RowGroupScope scope) {
             rowGroupRules.add(new RowGroupRule(fieldId, ppeRuleId, style, scope));
             return this;
         }
 
-        /** Printed in place of the pivot when the model has no records; {@code null} prints nothing. */
+        /** Shown when the model has no records; null prints nothing. */
         public Builder noDataMessage(String message) {
             options.noDataMessage(message);
             return this;
         }
 
-        /** Throw on any page break Boxable makes itself, instead of only counting it. */
+        /** Throws on any page break Boxable makes itself. */
         public Builder strictPagination(boolean strict) {
             options.strictPagination(strict);
             return this;
         }
 
-        /** The most leaves either axis may have before rendering refuses; see {@link PivotRenderOptions#maxAxisLeaves(int)}. */
+        /** Most leaves either axis may have before rendering refuses. */
         public Builder maxAxisLeaves(int maxAxisLeaves) {
             options.maxAxisLeaves(maxAxisLeaves);
             return this;
@@ -238,7 +206,7 @@ public final class PivotTable {
             if (options.getModel() == null) {
                 throw new IllegalStateException("A pivot needs a model");
             }
-            // A copy, so the rules added below never leak into a theme the caller shares.
+            // Copy so rules do not leak into a shared theme.
             PivotTheme resolved = theme == null ? PivotTheme.create() : theme.copy();
             for (Map.Entry<String, PivotStyle> rule : ppeRules.entrySet()) {
                 resolved.ppeRule(rule.getKey(), rule.getValue());

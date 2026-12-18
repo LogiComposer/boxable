@@ -16,12 +16,7 @@ import be.quodlibet.boxable.pivot.render.PivotRenderOptions;
 import be.quodlibet.boxable.pivot.render.PivotRenderResult;
 import be.quodlibet.boxable.pivot.render.PivotTableRenderer;
 
-/**
- * Covers the render-level behaviors added alongside {@code PanelSplitter}'s
- * group-aware packing: a continuation panel sharing a page with the one
- * before it, the font-shrink fallback for a column that cannot otherwise
- * fit, and that a wide pivot still renders in reasonable time.
- */
+/** Tests panel page sharing, font shrinking and wide-pivot speed. */
 public class PivotRenderBehaviorTest {
 
     private static PivotSchema basicSchema() {
@@ -48,11 +43,6 @@ public class PivotRenderBehaviorTest {
         return builder.build();
     }
 
-    /**
-     * With only a couple of rows, every continuation panel comfortably has
-     * room below the one before it, so a pivot split into several panels
-     * should still land on far fewer pages than it has panels.
-     */
     @Test
     public void continuationPanelsShareAPageWhenThereIsRoom() throws IOException {
         PivotSchema schema = basicSchema();
@@ -75,12 +65,7 @@ public class PivotRenderBehaviorTest {
         }
     }
 
-    /**
-     * Configuring an unreachable {@code minBodyRowsBeforeBreak} makes every
-     * continuation panel move to a fresh page, since no page ever has that
-     * much room left below the previous table; this exercises the same
-     * decision the natural, space-driven case relies on, deterministically.
-     */
+    /** An unreachable minBodyRowsBeforeBreak forces one page per panel. */
     @Test
     public void aContinuationPanelMovesToANewPageWithoutEnoughRoom() throws IOException {
         PivotSchema schema = basicSchema();
@@ -104,13 +89,7 @@ public class PivotRenderBehaviorTest {
         }
     }
 
-    /**
-     * A single block whose width is dominated by scalable text, not by the
-     * unrelated {@link PivotMeasure#getPreferredWidth()} floor or the
-     * {@code minColumnWidth}/{@code minRowHeaderWidth} floors (both disabled
-     * here), so shrinking the font is expected to shrink it roughly
-     * proportionally.
-     */
+    /** One block whose width comes from text only, so it scales with the font. */
     private static PivotRenderOptions shrinkableSingleBlockOptions() {
         PivotSchema schema = PivotSchema.builder()
                 .rowField("row", "Row")
@@ -132,10 +111,6 @@ public class PivotRenderBehaviorTest {
                 .minRowHeaderWidth(0f);
     }
 
-    /**
-     * A column whose natural width only modestly exceeds the page is
-     * rendered by shrinking every font uniformly rather than failing.
-     */
     @Test
     public void aColumnThatDoesNotFitAtFullSizeShrinksInsteadOfFailing() throws IOException {
         float margin = 10f;
@@ -156,11 +131,6 @@ public class PivotRenderBehaviorTest {
         }
     }
 
-    /**
-     * A column that would need less than half its natural width cannot be
-     * reached by shrinking down to the readability floor, so the original,
-     * descriptive "too wide" error is still raised.
-     */
     @Test
     public void aColumnFarTooWideStillFailsRatherThanShrinkingIntoIllegibility() throws IOException {
         float margin = 10f;
@@ -174,19 +144,13 @@ public class PivotRenderBehaviorTest {
             new PivotTableRenderer(options).render(document);
             fail("expected the page to still be reported as too narrow");
         } catch (IllegalStateException expected) {
-            // The original, unscaled failure message should surface, not a
-            // shrink-loop artifact.
             assertTrue(expected.getMessage().contains("pt"));
         } finally {
             document.close();
         }
     }
 
-    /**
-     * Not a precise performance budget, just a guard against an accidental
-     * quadratic blowup (such as the linear panel-membership search this
-     * change replaced) when a pivot has well over a hundred columns.
-     */
+    /** Guards against quadratic slowdowns; not a precise budget. */
     @Test
     public void aWidePivotWithManyRowsRendersInReasonableTime() throws IOException {
         PivotSchema schema = basicSchema();

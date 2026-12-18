@@ -10,14 +10,8 @@ import java.util.Set;
 import be.quodlibet.boxable.pivot.PivotField;
 
 /**
- * The row geometry of a pivot: the ordered row paths, the width of each row
- * header column, and which labels to print.
- * <p>
- * Boxable has no rowspan, so a label that spans several rows is produced by
- * printing it on the first row of its group and leaving the continuation rows
- * blank. {@link RowEntry#printsLabel(int)} decides that per row and level, and
- * {@link RowEntry#endsGroup(int)} marks the last row of each group, which is
- * the only row of the group that draws a bottom rule.
+ * Row layout of a pivot: row paths, row header widths and which labels print.
+ * Boxable has no rowspan, so a group label prints on its first row only.
  */
 public final class RowModel {
 
@@ -58,12 +52,7 @@ public final class RowModel {
         return new RowModel(axis, rows, headerWidths(axis, metrics));
     }
 
-    /**
-     * A row ends its group at a level when the next row has a different value
-     * at that level or any level above it, or when there is no next data row.
-     * This is independent of {@code repeatItemLabels}, so groups stay visible
-     * even when every label is printed.
-     */
+    /** A row ends a group when the next row differs at that level or above. */
     private static void markGroupEnds(List<RowEntry> rows, int depth) {
         for (int i = 0; i < rows.size(); i++) {
             List<String> path = rows.get(i).getPath();
@@ -80,10 +69,7 @@ public final class RowModel {
         }
     }
 
-    /**
-     * A label prints when its own value changes, and also whenever any level
-     * above it changed, so a new outer group restarts every inner label.
-     */
+    /** A label prints when its value or any outer value changes. */
     private static boolean[] labelFlags(List<String> path, List<String> previous, boolean repeatItemLabels) {
         boolean[] flags = new boolean[path.size()];
         boolean outerChanged = false;
@@ -114,7 +100,7 @@ public final class RowModel {
         return axis;
     }
 
-    /** Data rows in display order, followed by the total row when there is one. */
+    /** Data rows, then the total row if there is one. */
     public List<RowEntry> getRows() {
         return rows;
     }
@@ -127,18 +113,17 @@ public final class RowModel {
         return headerWidths[level];
     }
 
-    /** Combined width of the row header columns, repeated on every panel. */
+    /** Total width of the row header columns. */
     public float getHeaderWidth() {
         return headerWidth;
     }
 
-    /** Supplies the width of each row header column. */
     public interface RowHeaderMetrics {
 
         float rowHeaderWidth(PivotField field, int level, List<String> values);
     }
 
-    /** One body row: either a row path, or the trailing total row. */
+    /** One body row: a row path or the total row. */
     public static final class RowEntry {
 
         private final AxisNode leaf;
@@ -165,15 +150,12 @@ public final class RowModel {
             return path;
         }
 
-        /** False on a continuation row, where the label above it still applies. */
+        /** False when the label above still applies. */
         public boolean printsLabel(int level) {
             return printLabel[level];
         }
 
-        /**
-         * True on the last row of this row's group at the given level, the only
-         * row of the group that closes it with a bottom rule.
-         */
+        /** True on the last row of the group at this level. */
         public boolean endsGroup(int level) {
             return endsGroup[level];
         }
@@ -182,7 +164,7 @@ public final class RowModel {
             return totalRow;
         }
 
-        /** Set only on the total row, where it spans the row header columns. */
+        /** Set only on the total row. */
         public String getTotalLabel() {
             return totalLabel;
         }

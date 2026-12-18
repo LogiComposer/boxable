@@ -6,12 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * One record from the payload: the measures at a single row/column intersection.
- * <p>
- * A {@code $columnTotal} record is the total of one column, aggregated down
- * every row, so it carries a column path and an empty row path.
- */
+/** The measures at one row and column intersection. */
 public final class PivotRecord {
 
     private final List<String> rowPath;
@@ -22,11 +17,7 @@ public final class PivotRecord {
     private final boolean columnTotal;
     private final boolean notAvailable;
 
-    /**
-     * Paths and maps are copied, so changing them afterwards does not change
-     * the record. Paths must not be {@code null} nor hold {@code null} labels;
-     * a {@code null} measures or flags map means none.
-     */
+    /** Copies all inputs; paths must not be or contain null, null maps mean empty. */
     public PivotRecord(List<String> rowPath, List<String> columnPath, Map<String, PivotValue> measures,
             Map<String, Boolean> ppe, int count, boolean columnTotal, boolean notAvailable) {
         this.rowPath = copyPath(rowPath, "row", columnPath);
@@ -83,10 +74,7 @@ public final class PivotRecord {
         return notAvailable;
     }
 
-    /**
-     * Conditional formatting flags. A rule fires only when its value is
-     * explicitly {@code true}; {@code false} and {@code null} both mean no.
-     */
+    /** Conditional formatting flags; a rule fires only when its value is true. */
     public Map<String, Boolean> getPpe() {
         return ppe;
     }

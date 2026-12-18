@@ -9,14 +9,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The style slots of a pivot, and the order they are layered in.
- * <p>
- * A data cell resolves as
- * {@code dataCell -> measureCell -> rowBand -> rowGroup(BAND) -> totalRow -> naCell -> ppeRule},
- * each layer overriding only the properties it sets, so a flagged cell still
- * stands out inside a colored group. A row header cell resolves as
- * {@code rowHeader -> rowHeader(level) -> rowGroup}. Header slots are keyed by
- * level, so every level of nesting can look different at any depth.
+ * The style slots of a pivot and how they layer.
+ * Data cells: dataCell, measureCell, rowBand, rowGroup(BAND), totalRow, naCell, ppeRule.
  */
 public final class PivotTheme {
 
@@ -38,11 +32,7 @@ public final class PivotTheme {
         return new PivotTheme();
     }
 
-    /**
-     * An independent deep copy: changing this theme, or any style it holds,
-     * afterwards does not change the copy. The renderer works from a copy so
-     * a theme shared between reports cannot change under a render.
-     */
+    /** Deep copy; later changes to this theme do not affect it. */
     public PivotTheme copy() {
         PivotTheme copy = new PivotTheme();
         copy.columnHeader = copyOf(columnHeader);
@@ -130,10 +120,7 @@ public final class PivotTheme {
         return this;
     }
 
-    /**
-     * Colors a row group of the given row field when any record inside it has
-     * the named {@code ppe} flag set true. Rules layer in declaration order.
-     */
+    /** Styles a row group when any record in it has the named ppe flag set. */
     public PivotTheme rowGroupRule(String fieldId, String ppeRuleId, PivotStyle style, RowGroupScope scope) {
         rowGroupRules.add(new RowGroupRule(fieldId, ppeRuleId, style, scope));
         return this;
@@ -161,21 +148,13 @@ public final class PivotTheme {
         return caption.copy();
     }
 
-    /**
-     * @param activePpeRuleIds
-     *            rules whose flag is explicitly true for this record
-     */
+    /** @param activePpeRuleIds rules whose flag is true for this record */
     public PivotStyle resolveDataCell(String measureId, int rowIndex, boolean isTotalRow,
             boolean isNotAvailable, Collection<String> activePpeRuleIds) {
         return resolveDataCell(measureId, rowIndex, isTotalRow, isNotAvailable, activePpeRuleIds, null);
     }
 
-    /**
-     * @param groupBands
-     *            styles of the {@link RowGroupScope#BAND} row group rules this
-     *            row matches, layered over the row band and under the total
-     *            row, not-available and cell flag layers
-     */
+    /** @param groupBands BAND row group styles this row matches, layered over the row band */
     public PivotStyle resolveDataCell(String measureId, int rowIndex, boolean isTotalRow,
             boolean isNotAvailable, Collection<String> activePpeRuleIds, Collection<PivotStyle> groupBands) {
         PivotStyle resolved = dataCell.copy();

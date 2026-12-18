@@ -24,7 +24,7 @@ public class PivotAxisTest {
             PivotField.of("salesperson", "Salesperson"),
             PivotField.of("order_id", "Order"));
 
-    /** The five Status/Region pairs the sample payload actually contains. */
+    /** The five Status/Region pairs in the sample data. */
     private static Set<List<String>> observedRowPaths() {
         Set<List<String>> paths = new LinkedHashSet<List<String>>();
         paths.add(Arrays.asList("Completed", "South"));

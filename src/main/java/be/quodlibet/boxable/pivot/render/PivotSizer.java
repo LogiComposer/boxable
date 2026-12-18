@@ -18,15 +18,9 @@ import be.quodlibet.boxable.pivot.layout.PivotLayout;
 import be.quodlibet.boxable.pivot.layout.RowModel;
 import be.quodlibet.boxable.pivot.style.PivotStyle;
 
-/**
- * Sizes columns and row header columns from their content, and builds the
- * layout, shrinking the font uniformly when a column cannot fit even alone on
- * a panel. Holds only immutable inputs: every attempt keeps its own state, so
- * one sizer serves any number of renders.
- */
+/** Sizes columns from their content and builds the layout, shrinking the font if needed. */
 final class PivotSizer {
 
-    /** Each shrink attempt reduces the effective font size by this fraction. */
     private static final float SHRINK_STEP = 0.85f;
 
     private final RenderSettings settings;
@@ -50,7 +44,7 @@ final class PivotSizer {
         return index;
     }
 
-    /** A built layout, the text scale it was sized at, and what measuring needs from sizing. */
+    /** A built layout with the text scale it was sized at. */
     static final class Sized {
 
         final PivotLayout layout;
@@ -63,10 +57,7 @@ final class PivotSizer {
             this.widestBoldValue = widestBoldValue;
         }
 
-        /**
-         * The column's widest value set in bold, as a flagged style may be;
-         * unknown counts as unbounded, so the column is treated as wrapping.
-         */
+        /** Widest bold value in the column; unknown counts as unbounded. */
         float widestValue(ColumnModel.LeafColumn column) {
             Map<String, Float> byMeasure = widestBoldValue.get(column.getColumnLeaf());
             Float width = byMeasure == null ? null : byMeasure.get(column.getMeasure().getId());
@@ -74,17 +65,12 @@ final class PivotSizer {
         }
     }
 
-    /** Width the pivot would need as a single table: laid out against an unbounded width. */
+    /** Width the pivot needs as a single table. */
     float unsplitWidth() {
         return new Attempt(1f).build(Float.MAX_VALUE / 4f).layout.getUnsplitWidth();
     }
 
-    /**
-     * Builds the layout at full size, and only if a column cannot fit even
-     * alone does it retry at a smaller uniform font size, down to the minimum
-     * font size. Below that floor the first, most informative "too wide"
-     * error is raised instead of shrinking text past readability.
-     */
+    /** Builds the layout, shrinking the font down to the minimum; then throws the first error. */
     Sized size() {
         float fontScale = 1f;
         PivotTooWideException firstFailure = null;
@@ -122,13 +108,12 @@ final class PivotSizer {
 
         @Override
         public float leafWidth(AxisNode columnLeaf, PivotMeasure measure) {
-            // Measured even when overridden: measuring needs it to spot values that wrap.
+            // Measured even when overridden, to detect wrapping values.
             float widest = widestValueWidth(columnLeaf, measure);
             Float override = settings.columnWidthOverrides.get(columnLeaf.getPath());
             if (override != null) {
                 return override;
             }
-            // Preferred widths assume the nominal font, so they shrink with it.
             float required = measure.getPreferredWidth() * text.fontScale();
             required = Math.max(required, measureLabelWidth(measure));
             required = Math.max(required, widest);
@@ -160,7 +145,7 @@ final class PivotSizer {
         public float rowHeaderWidth(PivotField field, int level, List<String> values) {
             float fontSize = text.fontSize(settings.theme.resolveRowHeader(level));
             float widest = text.textWidth(field.getLabel(), FontStyle.BOLD, fontSize) + PivotTextMetrics.CELL_SLACK;
-            // Wide enough for the label as reprinted at the top of a page, so it never wraps there.
+            // Includes the continued suffix so the label never wraps.
             for (String value : values) {
                 widest = Math.max(widest, text.textWidth(value + settings.continuedLabelSuffix, FontStyle.BOLD,
                         fontSize) + PivotTextMetrics.CELL_SLACK);
@@ -194,8 +179,7 @@ final class PivotSizer {
                     }
                 }
             }
-            // A flagged cell may be styled bold, which is wider; record that width
-            // so that measuring can tell whether any value in the column may wrap.
+            // Flagged cells may be bold, so record the bold width too.
             Map<String, Float> byMeasure = widestBoldValue.get(columnLeaf);
             if (byMeasure == null) {
                 byMeasure = new HashMap<String, Float>();
@@ -205,11 +189,7 @@ final class PivotSizer {
             return widest + PivotTextMetrics.CELL_SLACK;
         }
 
-        /**
-         * The floor is not cosmetic. A cell narrower than roughly one glyph
-         * makes Paragraph skip its mid word split, and the text then overflows
-         * the cell silently, so the minimum stays above that threshold.
-         */
+        /** Keeps width above one glyph; narrower cells make Paragraph overflow silently. */
         private float clampColumnWidth(float width) {
             float glyphFloor = text.textWidth("00", FontStyle.REGULAR,
                     PivotTextMetrics.BASE_FONT_SIZE * text.fontScale()) + PivotTextMetrics.CELL_SLACK;

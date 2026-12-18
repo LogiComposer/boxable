@@ -24,16 +24,7 @@ import be.quodlibet.boxable.pivot.layout.RowPaginator;
 import be.quodlibet.boxable.pivot.style.PivotStyle;
 import be.quodlibet.boxable.pivot.style.PivotTheme;
 
-/**
- * Turns the pivot into Boxable tables, rows and cells: what each cell shows,
- * how it is styled and which rules it draws. Both drawing and measuring go
- * through here, so the two cannot drift apart. Immutable.
- * <p>
- * This composes ordinary {@link BaseTable} instances rather than subclassing
- * them. Boxable's drawing pipeline is entirely private below {@code draw()},
- * so subclassing would mean reimplementing row, cell, border and pagination
- * handling.
- */
+/** Builds Boxable tables, rows and cells for drawing and measuring. */
 final class CellWriter {
 
     private final RenderSettings settings;
@@ -86,10 +77,7 @@ final class CellWriter {
         return table;
     }
 
-    /**
-     * A model with no records still prints something, so a reader can tell an
-     * empty report from a missing one: the title, if any, over the message.
-     */
+    /** Table with the title, if any, and the no-data message. */
     BaseTable noDataTable(PDDocument document, PDPage page, PageProvider<PDPage> pageProvider) throws IOException {
         float width = settings.printableWidth();
         BaseTable table = newTable(document, page, pageProvider, settings.topOfPage(), width);
@@ -101,11 +89,7 @@ final class CellWriter {
         return table;
     }
 
-    /**
-     * The caption is registered as a header row so that, should Boxable still
-     * break a table (a single row taller than a page), the table reintroduces
-     * itself on the new page.
-     */
+    /** The caption is a header row so it repeats if Boxable breaks the table. */
     private void writeCaption(BaseTable table, PanelSplitter.Panel panel, String caption) {
         if (caption.isEmpty()) {
             return;
@@ -117,11 +101,7 @@ final class CellWriter {
         applyStyle(cell, theme.resolveCaption());
     }
 
-    /**
-     * The title, followed by where this page sits in the pivot: its row range
-     * when the rows span several pages, and its columns when the pivot is
-     * split into panels.
-     */
+    /** The title plus this page's row range and panel columns. */
     String caption(PanelSplitter.Panel panel, RowPaginator.Block block, int dataRows) {
         StringBuilder position = new StringBuilder();
         if (block != null) {
@@ -150,7 +130,6 @@ final class CellWriter {
             table.addHeaderRow(row);
 
             if (level == measureLevel) {
-                // The row field labels sit directly above the data they describe.
                 for (int i = 0; i < rows.getHeaderColumnCount(); i++) {
                     PivotField field = layout.getRowAxis().getFields().get(i);
                     addCell(row, field.getLabel(), rows.getHeaderWidth(i), table.getWidth(),
@@ -174,11 +153,7 @@ final class CellWriter {
         }
     }
 
-    /**
-     * A header cell may straddle a panel boundary, in which case only the part
-     * whose columns are on this panel is drawn, keeping the level's widths
-     * equal to the leaf widths beneath it. Zero when none of it is here.
-     */
+    /** Width of the header cell's columns on this panel; zero when none are. */
     private static float widthWithinPanel(ColumnModel.HeaderCell headerCell, PanelSplitter.Panel panel) {
         float width = 0f;
         for (ColumnModel.LeafColumn column : headerCell.getSpannedColumns()) {
@@ -218,17 +193,8 @@ final class CellWriter {
     }
 
     /**
-     * What one row header cell shows. Boxable has no rowspan, so a group's
-     * label prints on its first row and the rows below it stay blank; the
-     * first row of a page reprints every label whose group continues from the
-     * page before, with the continued-label suffix, so no page starts with
-     * blank labels.
-     * <p>
-     * Horizontal rules mark groups, not rows: the top rule only where a label
-     * prints, the bottom rule only where the group ends at this level or the
-     * page ends. Boxable already drops each row's top rule below the first,
-     * relying on the bottom rule of the row above, so the rows of a group run
-     * together as one block.
+     * A group label prints on its first row and on the first row of each page.
+     * Rules are drawn only at group starts and ends, since Boxable has no rowspan.
      */
     HeaderCell headerCell(RowModel.RowEntry entry, int level, boolean firstOnPage, boolean lastOnPage) {
         boolean starts = entry.printsLabel(level);
@@ -238,7 +204,6 @@ final class CellWriter {
                 entry.endsGroup(level) || lastOnPage);
     }
 
-    /** What one data cell shows, and how it is styled. */
     DataCell dataCell(PivotLayout layout, RowModel.RowEntry entry, ColumnModel.LeafColumn column, int rowIndex,
             List<PivotStyle> groupBands) {
         PivotMeasure measure = column.getMeasure();
@@ -246,8 +211,7 @@ final class CellWriter {
         String value;
         boolean notAvailable;
         if (record == null) {
-            // A dense axis manufactures intersections the data never had; they
-            // are genuinely empty rather than an unavailable total.
+            // Missing records are empty, except on total rows.
             value = entry.isTotalRow() ? settings.notAvailablePlaceholder : "";
             notAvailable = entry.isTotalRow();
         } else {
@@ -272,10 +236,7 @@ final class CellWriter {
         return active;
     }
 
-    /**
-     * Cells are created by percentage and then pinned to their exact width, so
-     * rounding cannot accumulate across the fifty odd columns of a wide pivot.
-     */
+    /** Pins the exact width after creation so rounding does not accumulate. */
     Cell<PDPage> addCell(Row<PDPage> row, String value, float width, float tableWidth, PivotStyle style) {
         Cell<PDPage> cell = row.createCell(width / tableWidth * 100f, value == null ? "" : value);
         cell.setWidth(width);
@@ -283,11 +244,7 @@ final class CellWriter {
         return cell;
     }
 
-    /**
-     * Applies the style, then, only while the shrink-to-fit fallback is
-     * active, overrides the font size with the scaled value; a style with no
-     * explicit size would otherwise keep Boxable's own default.
-     */
+    /** Applies the style, and the scaled font size when shrink-to-fit is active. */
     private void applyStyle(Cell<PDPage> cell, PivotStyle style) {
         style.applyTo(cell, text.fontSet());
         if (text.fontScale() != 1f) {
@@ -320,7 +277,6 @@ final class CellWriter {
         }
     }
 
-    /** A data cell's text and style. */
     static final class DataCell {
 
         final String text;

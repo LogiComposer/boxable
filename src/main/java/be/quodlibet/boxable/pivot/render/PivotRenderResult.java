@@ -2,10 +2,7 @@ package be.quodlibet.boxable.pivot.render;
 
 import be.quodlibet.boxable.pivot.layout.PivotLayout;
 
-/**
- * What a render produced: how the pivot was split, how much paper it took, and
- * where the cursor ended up so another block can follow it.
- */
+/** The outcome of one render. */
 public final class PivotRenderResult {
 
     private final PivotLayout layout;
@@ -22,17 +19,12 @@ public final class PivotRenderResult {
         this.unplannedPageBreaks = unplannedPageBreaks;
     }
 
-    /**
-     * Page breaks Boxable had to make inside a planned page; 0 in normal use.
-     * Each one starts a page whose first row has no row group labels, so a
-     * non-zero value means a row is taller than a page, or row measuring
-     * disagreed with drawing.
-     */
+    /** Page breaks Boxable made itself; 0 in normal use. */
     public int unplannedPageBreaks() {
         return unplannedPageBreaks;
     }
 
-    /** Number of report tables the pivot was split into; 1 when it fitted. */
+    /** Number of tables the pivot was split into. */
     public int panelCount() {
         return layout.getPanelCount();
     }
@@ -42,12 +34,11 @@ public final class PivotRenderResult {
         return pageCount;
     }
 
-    /** The y position below the last table drawn. */
+    /** Y position below the last table drawn. */
     public float endY() {
         return endY;
     }
 
-    /** Width the pivot would need as a single unsplit table. */
     public float unsplitWidth() {
         return layout.getUnsplitWidth();
     }
@@ -56,11 +47,7 @@ public final class PivotRenderResult {
         return layout;
     }
 
-    /**
-     * The uniform font-size multiplier applied to fit the pivot; 1 unless the
-     * shrink-to-fit fallback had to reduce it because a column could not fit
-     * at full size on any panel.
-     */
+    /** Font size multiplier; below 1 when the font was shrunk to fit. */
     public float fontScale() {
         return fontScale;
     }

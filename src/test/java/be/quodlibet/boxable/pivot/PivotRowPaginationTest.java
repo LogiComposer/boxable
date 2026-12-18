@@ -18,16 +18,12 @@ import be.quodlibet.boxable.pivot.render.PageSize;
 import be.quodlibet.boxable.pivot.render.PivotRenderResult;
 import be.quodlibet.boxable.pivot.style.PivotThemes;
 
-/**
- * The pivot paginates its own rows, so that the first row of every page
- * reprints its row group labels, and prints its pages in either order.
- * Uses the 500 row model: 4 row levels, 8 column panels on A4 landscape.
- */
+/** Tests row pagination, repeated group labels and page order. */
 public class PivotRowPaginationTest {
 
     private static final String HEADER_LINE = "Region Country Status Channel";
 
-    /** Region, then country, each either plain (its group starts here) or continued. */
+    /** Region and country, each plain or marked continued. */
     private static final Pattern FULLY_LABELLED_ROW = Pattern.compile(
             "^(Americas|APAC|EMEA|LATAM|Nordics)( \\(cont\\.\\))? \\S+-C\\d( \\(cont\\.\\))? \\S.*");
 
@@ -58,7 +54,7 @@ public class PivotRowPaginationTest {
         return lines;
     }
 
-    /** The first body row of every table on every page, each one directly below the row field labels. */
+    /** The row below each row field header line. */
     private static List<String> firstRowsOfEveryTable(PDDocument document) throws IOException {
         List<String> firstRows = new ArrayList<String>();
         for (int page = 1; page <= document.getNumberOfPages(); page++) {
@@ -102,7 +98,6 @@ public class PivotRowPaginationTest {
         }
     }
 
-    /** A label reprinted because its group carries over says so; one that starts on the page does not. */
     @Test
     public void aContinuedLabelIsMarkedAndAStartingOneIsPlain() throws IOException {
         PDDocument document = render(PageOrder.DOWN_THEN_OVER, null);
@@ -169,7 +164,6 @@ public class PivotRowPaginationTest {
         }
     }
 
-    /** With a single panel there is nothing to order, so both settings print the same pages. */
     @Test
     public void bothOrdersAgreeWhenThePivotFitsOnePanel() throws IOException {
         int[] pages = new int[2];

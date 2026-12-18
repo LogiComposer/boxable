@@ -9,13 +9,7 @@ import be.quodlibet.boxable.HorizontalAlignment;
 import be.quodlibet.boxable.VerticalAlignment;
 import be.quodlibet.boxable.line.LineStyle;
 
-/**
- * Cell formatting, configured up front and applied as cells are created.
- * <p>
- * Every property is optional: an unset property leaves whatever the cell
- * already has, which is what lets styles be layered, the more specific over the
- * more general.
- */
+/** Layerable cell formatting; unset properties leave the cell unchanged. */
 public final class PivotStyle {
 
     private Color textColor;
@@ -147,8 +141,7 @@ public final class PivotStyle {
             cell.setFillColor(fillColor);
         }
         if (fontStyle != null && fontSet != null) {
-            // Cell picks fontBold when it is flagged as a header cell and font
-            // otherwise, so both are set to keep the resolved style either way.
+            // Header cells use fontBold, so set both.
             cell.setFont(fontSet.getFont(fontStyle));
             cell.setFontBold(fontSet.getFont(fontStyle));
         }
@@ -178,12 +171,12 @@ public final class PivotStyle {
         }
     }
 
-    /** May be {@code null}, meaning the layer leaves the fill unchanged. */
+    /** Null means the fill is unchanged. */
     public Color getFillColor() {
         return fillColor;
     }
 
-    /** May be {@code null}, meaning the layer leaves the text color unchanged. */
+    /** Null means the text color is unchanged. */
     public Color getTextColor() {
         return textColor;
     }

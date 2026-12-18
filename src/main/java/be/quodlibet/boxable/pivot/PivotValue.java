@@ -1,13 +1,6 @@
 package be.quodlibet.boxable.pivot;
 
-/**
- * A single measure value at one row/column intersection.
- * <p>
- * A value is "not available" when the payload supplied no number for it, which
- * covers both sparse intersections and the {@code $columnTotal} records that
- * arrive with {@code "metrics": null}. The library never computes a missing
- * value; it renders the configured placeholder instead.
- */
+/** One measure value at a row/column intersection; missing values show a placeholder. */
 public final class PivotValue {
 
     private static final PivotValue NOT_AVAILABLE = new PivotValue(null, null, true);

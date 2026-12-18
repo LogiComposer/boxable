@@ -26,11 +26,7 @@ import be.quodlibet.boxable.pivot.render.PageSize.Orientation;
 import be.quodlibet.boxable.pivot.render.PivotRenderResult;
 import be.quodlibet.boxable.pivot.style.PivotThemes;
 
-/**
- * Every supported page size in both orientations, for a small and a large
- * pivot. Each render must succeed, produce pages of exactly the requested
- * size and orientation, and keep every panel within the printable width.
- */
+/** Renders every page size and orientation for a small and a large pivot. */
 @RunWith(Parameterized.class)
 public class PivotOrientationMatrixTest {
 
@@ -109,11 +105,7 @@ public class PivotOrientationMatrixTest {
         }
     }
 
-    /**
-     * Every table caption on a page must be followed on that same page by the
-     * row field labels, which sit in the last header row. A caption without
-     * them means the table's header was split from its body by a page break.
-     */
+    /** Checks each caption is followed on its page by the row field labels. */
     private void assertNoHeaderStrandedAtPageFoot(PDDocument document) throws IOException {
         String rowFieldLabel = "sales".equals(modelName) ? "Status" : "Region";
         PDFTextStripper stripper = new PDFTextStripper();

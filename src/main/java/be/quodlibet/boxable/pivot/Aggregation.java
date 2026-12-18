@@ -1,11 +1,6 @@
 package be.quodlibet.boxable.pivot;
 
-/**
- * Aggregation applied to a measure by the reporting back end.
- * <p>
- * In the source payload a metric is an object with a single key naming its
- * aggregation, for example <code>{"sum": 4000}</code>.
- */
+/** Aggregation applied to a measure, keyed by its JSON name. */
 public enum Aggregation {
 
     SUM("sum"),

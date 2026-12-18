@@ -25,17 +25,7 @@ import be.quodlibet.boxable.pivot.style.PivotStyle;
 import be.quodlibet.boxable.pivot.style.RowGroupScope;
 import be.quodlibet.boxable.pivot.style.PivotThemes;
 
-/**
- * A 500 row crosstab with four row levels and three column levels, rendered
- * at several page sizes to show how a long pivot paginates vertically while
- * also splitting into panels horizontally.
- * <p>
- * Rows: Region(5) x Country(4 per region) x Status(5) x Channel(5) = 500 real
- * paths. With a SPARSE row axis that is 500 rows; with DENSE the axis crosses
- * all 20 countries with all 5 regions, producing 2,500 rows, 2,000 of them empty.
- * Columns: Year(2) x Quarter(4) x Category(3) = 24 leaves, sparse, each with
- * two measures, so 48 measure columns.
- */
+/** Renders a 500 row, 48 measure column pivot at several page sizes. */
 public class PivotLargeRowsDemoTest {
 
     private static final String OUTPUT_DIR = "target/pivot";
@@ -48,10 +38,10 @@ public class PivotLargeRowsDemoTest {
     static final List<String> QUARTERS = Arrays.asList("Q1", "Q2", "Q3", "Q4");
     static final List<String> CATEGORIES = Arrays.asList("Hardware", "Services", "Software");
 
-    /** Flag set on some Returned/Retail records of a few countries: colors those Country groups. */
+    /** Flag that colors a few Country groups. */
     static final String AT_RISK = "at_risk";
     static final List<String> AT_RISK_COUNTRIES = Arrays.asList("APAC-C2", "EMEA-C3", "LATAM-C4");
-    /** Flag set on the Pending/Direct records of Nordics: colors every Nordics Pending status band. */
+    /** Flag that colors the Nordics Pending status bands. */
     static final String PRIORITY = "priority";
 
     static PivotSchema schema(Density rowDensity) {
@@ -85,7 +75,7 @@ public class PivotLargeRowsDemoTest {
                         for (String year : YEARS) {
                             for (String quarter : QUARTERS) {
                                 for (String category : CATEGORIES) {
-                                    // About one intersection in eight is missing, to show blanks.
+                                    // Skip about one in eight to leave blanks.
                                     if (random.nextInt(8) == 0) {
                                         continue;
                                     }
@@ -182,10 +172,7 @@ public class PivotLargeRowsDemoTest {
         assertTrue(result.panelCount() > 1);
     }
 
-    /**
-     * Row groups colored from payload flags: a flagged Country colors its
-     * label column only, a flagged Status colors its whole band of rows.
-     */
+    /** Country flags color the label; Status flags color the whole band. */
     @Test
     public void colorsRowGroupsFromDataFlags() throws IOException {
         PDDocument document = new PDDocument();

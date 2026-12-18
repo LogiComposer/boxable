@@ -1,13 +1,6 @@
 package be.quodlibet.boxable.pivot.style;
 
-/**
- * Colors a row group, at the level of one row field, when any record inside
- * the group has the named {@code ppe} flag explicitly set to {@code true}.
- * <p>
- * Nothing is aggregated: the rule only reads flags the payload already
- * carries, so a Region turns red because some cell in it was flagged, never
- * because the library summed its values.
- */
+/** Styles a row group when any record in it has the named ppe flag set to true. */
 public final class RowGroupRule {
 
     private final String fieldId;
@@ -31,12 +24,10 @@ public final class RowGroupRule {
         this.scope = scope == null ? RowGroupScope.LABEL : scope;
     }
 
-    /** The row field whose groups this rule colors, for example {@code "region"}. */
     public String getFieldId() {
         return fieldId;
     }
 
-    /** The {@code ppe} flag that, set true on any record in a group, colors that group. */
     public String getPpeRuleId() {
         return ppeRuleId;
     }

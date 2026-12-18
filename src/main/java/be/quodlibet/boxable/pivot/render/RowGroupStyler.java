@@ -13,10 +13,7 @@ import be.quodlibet.boxable.pivot.style.PivotTheme;
 import be.quodlibet.boxable.pivot.style.RowGroupRule;
 import be.quodlibet.boxable.pivot.style.RowGroupScope;
 
-/**
- * The theme's row group rules, tied to their row field's level, with the
- * groups each one flags. Immutable once built.
- */
+/** Applies the theme's row group rules to row headers and data bands. */
 final class RowGroupStyler {
 
     private final PivotTheme theme;
@@ -62,7 +59,7 @@ final class RowGroupStyler {
         return bands;
     }
 
-    /** Every band style, one per band-scoped rule: what a data cell may be layered with. */
+    /** All band styles a data cell may be layered with. */
     List<PivotStyle> allBandStyles() {
         List<PivotStyle> bands = new ArrayList<PivotStyle>();
         for (RowGroupRule rule : rules) {
@@ -73,10 +70,7 @@ final class RowGroupStyler {
         return bands;
     }
 
-    /**
-     * A row header cell's style: a label-scoped rule colors its own level's
-     * column, a band-scoped rule colors its level and every deeper one.
-     */
+    /** Label rules color their own level; band rules color their level and deeper. */
     PivotStyle rowHeaderStyle(RowModel.RowEntry entry, int level) {
         PivotStyle style = theme.resolveRowHeader(level);
         for (int r = 0; r < rules.size(); r++) {
@@ -87,7 +81,7 @@ final class RowGroupStyler {
         return style;
     }
 
-    /** Which rules color this row header cell: part of a measuring cache key. */
+    /** Cache key part listing the rules that color this cell. */
     String key(RowModel.RowEntry entry, int level) {
         if (rules.isEmpty()) {
             return "";

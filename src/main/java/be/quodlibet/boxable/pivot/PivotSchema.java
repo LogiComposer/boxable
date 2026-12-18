@@ -6,16 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Declares how a payload's flat group path maps onto the two axes, and which
- * measures are rendered.
- * <p>
- * The group path packs the row dimensions first, then the column dimensions:
- * <pre>
- * ["Completed", "South", "Laptops", "Sarah", "ORD-1010"]
- *  &lt;-- row --&gt;  &lt;-------- column --------&gt;
- * </pre>
- */
+/** Maps a group path to row and column fields and lists the measures; row values come first. */
 public final class PivotSchema {
 
     private final List<PivotField> rowFields;
