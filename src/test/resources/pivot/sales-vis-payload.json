@@ -1,0 +1,218 @@
+{
+	"cid": "de43eda723d38f6fa049f98c37bd7818",
+	"data": [
+		{
+			"group": ["Completed", "South", "Laptops", "Sarah", "ORD-1010"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 5 },
+					"unit_price": { "sum": 800 },
+					"total_revenue": { "sum": 4000 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": true }
+		},
+		{
+			"group": ["Pending", "West", "Laptops", "Marcus", "ORD-1004"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 2 },
+					"unit_price": { "sum": 800 },
+					"total_revenue": { "sum": 1600 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": false }
+		},
+		{
+			"group": ["Completed", "North", "Laptops", "Sarah", "ORD-1001"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 4 },
+					"unit_price": { "sum": 800 },
+					"total_revenue": { "sum": 3200 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": true }
+		},
+		{
+			"group": ["Pending", "East", "Laptops", "Marcus", "ORD-1008"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 3 },
+					"unit_price": { "sum": 800 },
+					"total_revenue": { "sum": 2400 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": false }
+		},
+		{
+			"group": ["Completed", "North", "Monitors", "Sarah", "ORD-1005"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 6 },
+					"unit_price": { "sum": 250 },
+					"total_revenue": { "sum": 1500 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": true }
+		},
+		{
+			"group": ["Completed", "North", "Accessories", "Elena", "ORD-1009"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 30 },
+					"unit_price": { "sum": 40 },
+					"total_revenue": { "sum": 1200 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": true }
+		},
+		{
+			"group": ["Completed", "South", "Accessories", "Elena", "ORD-1006"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 15 },
+					"unit_price": { "sum": 40 },
+					"total_revenue": { "sum": 600 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": true }
+		},
+		{
+			"group": ["Completed", "West", "Monitors", "Sarah", "ORD-1007"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 8 },
+					"unit_price": { "sum": 250 },
+					"total_revenue": { "sum": 2000 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": true }
+		},
+		{
+			"group": ["Completed", "South", "Monitors", "Marcus", "ORD-1002"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 10 },
+					"unit_price": { "sum": 250 },
+					"total_revenue": { "sum": 2500 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": true }
+		},
+		{
+			"group": ["Pending", "East", "Accessories", "Elena", "ORD-1003"],
+			"current": {
+				"count": 1,
+				"metrics": {
+					"calc_volume": { "calc": 1 },
+					"units_sold": { "sum": 25 },
+					"unit_price": { "sum": 40 },
+					"total_revenue": { "sum": 1000 },
+					"status": { "count": 1 }
+				},
+				"notAvailable": false,
+				"na": false
+			},
+			"ppe": { "_75bb24a1_0": true }
+		},
+		{
+			"group": ["Laptops", "Sarah", "ORD-1010", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Accessories", "Elena", "ORD-1009", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Monitors", "Sarah", "ORD-1007", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Laptops", "Marcus", "ORD-1004", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Monitors", "Sarah", "ORD-1005", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Laptops", "Marcus", "ORD-1008", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Monitors", "Marcus", "ORD-1002", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Laptops", "Sarah", "ORD-1001", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Accessories", "Elena", "ORD-1003", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		},
+		{
+			"group": ["Accessories", "Elena", "ORD-1006", "$columnTotal"],
+			"current": { "count": -1, "metrics": null, "notAvailable": true, "na": true },
+			"ppe": { "_75bb24a1_0": null }
+		}
+	],
+	"available": 20,
+	"incompleteData": false,
+	"api": "VIS"
+}

@@ -196,6 +196,194 @@ cell.setFillColor(Color.YELLOW); // Temporary debug color
 cell.setBorderStyle(new LineStyle(Color.RED, 2)); // Visible borders
 ```
 
+## Pivot / Crosstab Reports
+
+`be.quodlibet.boxable.pivot` renders pre-aggregated crosstabs: data grouped on two
+axes at once, with several measures at each intersection. Because the column axis is
+a hierarchy, such a table grows sideways fast, so a pivot that does not fit the page
+is emitted as several report tables, each repeating the row header columns.
+
+`PivotTable` is **not** a subclass of `Table`. It composes ordinary rows and cells
+onto plain `BaseTable` instances, so it reuses the existing drawing pipeline and
+changes nothing in the core library.
+
+### Describing the data
+
+A `PivotSchema` says which fields form each axis and which measures to show. Density
+is chosen per axis: expand a low cardinality axis to every combination, and leave a
+high cardinality one sparse.
+
+```java
+PivotSchema schema = PivotSchema.builder()
+        .rowField("status", "Status")
+        .rowField("region", "Region")
+        .columnField("product", "Product")
+        .columnField("salesperson", "Salesperson")
+        .columnField("order_id", "Order")
+        .measure(PivotMeasure.of("units_sold", "Units", Aggregation.SUM)
+                .format(Formatters.integer()))
+        .measure(PivotMeasure.of("total_revenue", "Revenue", Aggregation.SUM)
+                .format(Formatters.currency("$#,##0.00")))
+        .rowAxisDensity(Density.DENSE)      // every Status x Region pair
+        .columnAxisDensity(Density.SPARSE)  // only the orders that exist
+        .build();
+```
+
+Input is checked where it is made, so a mistake is reported with its position rather
+than as an unrelated error later:
+
+- Field ids must differ across both axes, and measure ids must differ.
+- Each record needs one row label per row field and one column label per column
+  field. Labels must not be `null`; use `""` for a blank.
+- A record copies its paths and maps, so changing them afterwards has no effect.
+- When two records name the same intersection, the later one replaces the earlier
+  for its value, its flags and its column width. `model.getDuplicateRecordCount()`
+  says how many were replaced.
+- A dense axis multiplies its levels' values. Rendering refuses an axis with more than
+  `maxAxisLeaves` leaves (1,000,000 by default) with a `PivotLimitException`, before
+  the axis is built.
+
+### Loading a payload
+
+The model is plain Java, so it can be built directly with `PivotModel.builder(schema)`.
+For the VIS reporting shape there is an adapter that takes an **already parsed**
+payload, which is why this library needs no JSON dependency of its own — use whatever
+your project already has.
+
+```java
+Map<String, Object> payload = yourJsonLibrary.parse(json);
+PivotModel model = VisPayloadAdapter.toModel(payload, schema);
+```
+
+The adapter splits the flat `group` path into its two axes and recognises
+`$columnTotal` records as the total row. Totals are never computed client side: where
+the payload sends no value, the configured placeholder is shown, because summing a
+unit price or a derived measure down a column would be meaningless.
+
+### Rendering
+
+```java
+PivotRenderResult result = PivotTable.builder()
+        .model(model)
+        .pageSize(PageSize.A2, Orientation.LANDSCAPE)
+        .theme(PivotThemes.businessAnalytics())
+        .title("Sales by Status and Region")
+        .notAvailablePlaceholder("n/a")
+        .ppeRule("_75bb24a1_0", PivotStyle.create().fillColor(new Color(214, 240, 214)))
+        .build()
+        .renderTo(document);
+
+result.panelCount();   // report tables the pivot was split into
+result.unsplitWidth(); // width it would need as a single table
+```
+
+`autoPageSize(...)` picks the smallest of the given sizes that avoids splitting:
+
+```java
+.autoPageSize(Orientation.LANDSCAPE,
+        PageSize.A4, PageSize.A3, PageSize.A2, PageSize.A1, PageSize.A0)
+```
+
+`PageSize` covers A0–A6, Letter, Legal and Tabloid in both orientations, and every
+combination renders (`PivotOrientationMatrixTest`). For the sample report in
+`PivotPageSizeDemoTest`, which is 2870pt wide, the same model lays out as one table on
+A0 landscape and five on A4 landscape.
+
+On narrow pages the pivot degrades in steps rather than failing:
+
+1. Columns split into more panels, keeping column groups together where they fit.
+2. A single column leaf wider than a whole panel has its measures divided across
+   consecutive panels (its header is marked "(cont.)").
+3. If the row headers still leave no room, every font and width floor shrinks
+   uniformly, down to `minFontSize`.
+
+Only a single measure column that cannot fit even after shrinking is reported as an
+error, naming the column.
+
+Options are checked as they are set (a negative margin or a zero row height throws
+`IllegalArgumentException` straight away), and together when the renderer is made
+(for example, a minimum column width above the maximum, or margins that leave no room
+on the page). The renderer then works from its own copy of the options and theme, so
+changing either afterwards has no effect on it, and `build()` never adds rules to a
+theme you passed in. One renderer can render any number of times, but not from several
+threads at once, because Boxable's `FontUtils` caches are shared and unsynchronized.
+
+### Long pivots: pages, labels and page order
+
+A pivot paginates its own rows rather than leaving page breaks to Boxable, drawing
+one table per page. That lets every page open with its row labels:
+
+- **Continued labels.** The first row of a page reprints every row group label whose
+  group carries over from the page before, as `APAC (cont.)`. A group that genuinely
+  starts on that row prints its plain label. Row header columns are sized for the
+  suffix, so a reprinted label never wraps. Change or drop the suffix with
+  `.continuedLabelSuffix("")`.
+- **Group rules.** In the row header columns, horizontal lines mark groups, not rows:
+  a group's rows run together, and a line is drawn only where the group ends (and at
+  the foot of each page). Data cells keep their grid.
+- **Captions.** When the rows span several pages, each caption names its row range,
+  for example `Rows 103–136 of 500 · Columns 1–3 of 24 · Part 1 of 8`.
+
+When a pivot splits both across into panels and down into pages, `PageOrder` picks
+the sequence; both print the same pages:
+
+```java
+.pageOrder(PageOrder.DOWN_THEN_OVER)  // default: every row of panel 1, then panel 2, ...
+.pageOrder(PageOrder.OVER_THEN_DOWN)  // every panel for rows 1-35, then rows 36-70, ...
+```
+
+`DOWN_THEN_OVER` reads one column group top to bottom and lets a panel start below the
+previous one on the same page. `OVER_THEN_DOWN` puts a row's figures for every column
+group on consecutive pages.
+
+Pages are planned from measured row heights before anything is drawn. A single row
+taller than a whole page cannot be planned around; Boxable then breaks it itself and the
+page after opens without its row labels. `result.unplannedPageBreaks()` counts such
+breaks, and is 0 for any normal pivot. With `.strictPagination(true)` the first such
+break throws a `PivotPaginationException` instead.
+
+A model with no records prints the title, if any, over a "No data" notice. Change the
+text with `.noDataMessage("...")`, or pass `null` to add no pages at all.
+
+A pivot too wide for the page even at the smallest font raises `PivotTooWideException`.
+Only that exception triggers a retry at a smaller font, so an exception from your own
+formatter or comparator surfaces unchanged.
+
+### Formatting
+
+`PivotTheme` layers styles, each overriding only the properties it sets:
+
+```
+dataCell -> measureCell -> rowBand -> rowGroup(BAND) -> totalRow -> naCell -> ppeRule
+```
+
+A row group can be colored from the same payload flags. A rule names a row field and
+a `ppe` flag, and colors every group of that field containing at least one record
+whose flag is `true`. Nothing is summed; only flags the payload sent are read:
+
+```java
+// Country label column turns orange for any country with an at_risk record.
+.rowGroupRule("country", "at_risk", PivotStyle.create().fillColor(orange), RowGroupScope.LABEL)
+// Every row of a flagged Status group is tinted, label columns and data cells alike.
+.rowGroupRule("status", "priority", PivotStyle.create().fillColor(yellow), RowGroupScope.BAND)
+```
+
+`LABEL` colors only the group's own label column, down the whole group. `BAND` colors
+that column, the deeper label columns and the data cells of the group's rows; it sits
+above the row stripes but below the total row, `naCell` and cell `ppeRule` layers, so a
+flagged cell still stands out inside a colored group.
+
+Header slots are keyed by level (`columnHeader(0)`, `rowHeader(1)`, …), so every level
+of nesting can look different at any depth. A `ppe` flag in the payload fires its rule
+only when explicitly `true`. Start from `PivotThemes.businessAnalytics()` or
+`PivotThemes.minimal()` and override the slots you care about.
+
+### Worked example
+
+`src/test/java/be/quodlibet/boxable/pivot/PivotPageSizeDemoTest.java` renders the
+sample payload in `src/test/resources/pivot/sales-vis-payload.json` at every page
+size, writing to `target/pivot/`.
+
 ## Building from Source
 
 To build Boxable from source:
