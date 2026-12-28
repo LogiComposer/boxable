@@ -407,7 +407,7 @@ mvn install
 ```
 
 ### Requirements
-- Java 8 or higher
+- JDK 11 or higher to build (the jar targets Java 8)
 - Maven 3.6 or higher
 - Apache PDFBox 3.0.2+
 
@@ -418,6 +418,66 @@ mvn install
 3. Make your changes with tests
 4. Ensure all tests pass: `mvn test`
 5. Submit a pull request
+
+
+## Releasing to Artifactory
+
+Releases are published to the `ext` repository on Artifactory:
+`https://maven.zoomdata.com/artifactory/ext/com/logi/composer/boxable/`.
+Each version can be published only once. A version that is already there is rejected, so bump the version instead of re-releasing.
+For one-time repository setup, see [RELEASING.md](RELEASING.md).
+
+### Before the first release
+The `artifactory-release` environment needs the `ARTIFACTORY_USER` and `ARTIFACTORY_TOKEN` secrets, from a deploy-only account. Set them like this; each command asks for the value:
+```bash
+gh secret set ARTIFACTORY_USER --env artifactory-release
+gh secret set ARTIFACTORY_TOKEN --env artifactory-release
+```
+
+### Release through GitHub (preferred)
+
+1. **Set the release version on master, then tag and push it.** If master is protected, change the version through a PR, then tag the merged commit.
+   ```bash
+   git switch master && git pull
+   mvn versions:set -DnewVersion=1.9.0 -DgenerateBackupPoms=false
+   git commit -am "Release 1.9.0"
+   git tag 1.9.0
+   git push origin master 1.9.0
+   ```
+2. **Create the GitHub Release.** This starts the **Artifactory Release** workflow:
+   ```bash
+   gh release create 1.9.0 --target master --title "1.9.0" --generate-notes
+   ```
+   To start the workflow by hand instead: `gh workflow run artifactory-release.yml -f tag=1.9.0`
+3. **The `build` job runs.** It stops unless:
+   - the tag is on master
+   - the tag matches the pom version
+   - the version is not a SNAPSHOT
+   - the version is not in Artifactory yet
+
+   It then builds, runs the tests, and lists the jar checksums in the job summary.
+4. **Approve the upload.** A reviewer for the `artifactory-release` environment opens the workflow run, clicks **Review deployments**, ticks `artifactory-release` and clicks **Approve and deploy**.
+5. **The `publish` job uploads the files.** It sends the jar, the sources jar and the pom to `ext`, then downloads them again to check they match what was built.
+6. **Check the result.**
+   ```bash
+   curl -s https://maven.zoomdata.com/artifactory/api/storage/ext/com/logi/composer/boxable/1.9.0
+   ```
+7. **Move master to the next development version.**
+   ```bash
+   mvn versions:set -DnewVersion=1.9.1-SNAPSHOT -DgenerateBackupPoms=false
+   git commit -am "Prepare 1.9.1-SNAPSHOT" && git push origin master
+   ```
+
+A failed or rejected run publishes nothing.
+
+### Release from a local machine (fallback)
+
+Do step 1 above. Then, on `master` at the tagged commit, run:
+```bash
+scripts/release.sh --dry-run   # checks and build only, publishes nothing
+scripts/release.sh             # shows a summary; type the version to publish
+```
+The script uses the `zoomdata-artifactory-libs` server entry in `~/.m2/settings.xml`. To use a different entry, set `ARTIFACTORY_SERVER_ID`.
 
 
 ## API Reference
