@@ -42,18 +42,18 @@ Boxable is a powerful and flexible Java library for creating professional tables
 <dependency>
     <groupId>com.logi.composer</groupId>
     <artifactId>boxable</artifactId>
-    <version>1.8.0</version>
+    <version>1.9.0</version>
 </dependency>
 ```
 
 ### Gradle
 ```gradle
-implementation 'com.logi.composer:boxable:1.8.0'
+implementation 'com.logi.composer:boxable:1.9.0'
 ```
 
 ### SBT
 ```scala
-libraryDependencies += "com.logi.composer" % "boxable" % "1.8.0"
+libraryDependencies += "com.logi.composer" % "boxable" % "1.9.0"
 ```
 
 ### Required Dependencies
@@ -425,59 +425,45 @@ mvn install
 Releases are published to the `ext` repository on Artifactory:
 `https://maven.zoomdata.com/artifactory/ext/com/logi/composer/boxable/`.
 Each version can be published only once. A version that is already there is rejected, so bump the version instead of re-releasing.
-For one-time repository setup, see [RELEASING.md](RELEASING.md).
 
-### Before the first release
-The `artifactory-release` environment needs the `ARTIFACTORY_USER` and `ARTIFACTORY_TOKEN` secrets, from a deploy-only account. Set them like this; each command asks for the value:
-```bash
-gh secret set ARTIFACTORY_USER --env artifactory-release
-gh secret set ARTIFACTORY_TOKEN --env artifactory-release
-```
+Artifactory is only reachable from inside the company network (`maven.zoomdata.com` is a private address). Because of that, releases are published from a developer machine with `scripts/release.sh`. GitHub-hosted runners can't reach it. See [RELEASING.md](RELEASING.md) for details, including the GitHub workflow that needs a self-hosted runner.
 
-### Release through GitHub (preferred)
+### What you need
+- To be on the company network or VPN
+- JDK 11+ and Maven 3.6.3+
+- Git Bash on Windows, or any bash
+- A `<server>` with id `zoomdata-artifactory-libs` in `~/.m2/settings.xml` that can write to `ext`
 
-1. **Set the release version on master, then tag and push it.** If master is protected, change the version through a PR, then tag the merged commit.
+### Steps (example: 1.9.1)
+
+1. **Set the release version on master, then tag and push it.**
    ```bash
    git switch master && git pull
-   mvn versions:set -DnewVersion=1.9.0 -DgenerateBackupPoms=false
-   git commit -am "Release 1.9.0"
-   git tag 1.9.0
-   git push origin master 1.9.0
+   mvn versions:set -DnewVersion=1.9.1 -DgenerateBackupPoms=false
+   git commit -am "Release 1.9.1"
+   git tag -a 1.9.1 -m "Release 1.9.1"
+   git push origin master 1.9.1
    ```
-2. **Create the GitHub Release.** This starts the **Artifactory Release** workflow:
+2. **Do a dry run.** This runs every check and the full build with tests, and publishes nothing:
    ```bash
-   gh release create 1.9.0 --target master --title "1.9.0" --generate-notes
+   scripts/release.sh --dry-run
    ```
-   To start the workflow by hand instead: `gh workflow run artifactory-release.yml -f tag=1.9.0`
-3. **The `build` job runs.** It stops unless:
-   - the tag is on master
-   - the tag matches the pom version
-   - the version is not a SNAPSHOT
-   - the version is not in Artifactory yet
-
-   It then builds, runs the tests, and lists the jar checksums in the job summary.
-4. **Approve the upload.** A reviewer for the `artifactory-release` environment opens the workflow run, clicks **Review deployments**, ticks `artifactory-release` and clicks **Approve and deploy**.
-5. **The `publish` job uploads the files.** It sends the jar, the sources jar and the pom to `ext`, then downloads them again to check they match what was built.
-6. **Check the result.**
+   The checks: you are on master, the working tree is clean, master matches origin, the tag points at HEAD, the version is not a SNAPSHOT, and the version is not in Artifactory yet.
+3. **Publish.** The script rebuilds and prints the checksums of the files, then asks you to type the version:
    ```bash
-   curl -s https://maven.zoomdata.com/artifactory/api/storage/ext/com/logi/composer/boxable/1.9.0
+   scripts/release.sh
    ```
-7. **Move master to the next development version.**
+   It uploads the jar, the sources jar and the pom. It then downloads each one again and checks that it matches the local build. Anything other than the exact version cancels, and nothing is published.
+4. **Move master to the next development version.**
    ```bash
-   mvn versions:set -DnewVersion=1.9.1-SNAPSHOT -DgenerateBackupPoms=false
-   git commit -am "Prepare 1.9.1-SNAPSHOT" && git push origin master
+   mvn versions:set -DnewVersion=1.9.2-SNAPSHOT -DgenerateBackupPoms=false
+   git commit -am "Prepare 1.9.2-SNAPSHOT" && git push origin master
    ```
-
-A failed or rejected run publishes nothing.
-
-### Release from a local machine (fallback)
-
-Do step 1 above. Then, on `master` at the tagged commit, run:
-```bash
-scripts/release.sh --dry-run   # checks and build only, publishes nothing
-scripts/release.sh             # shows a summary; type the version to publish
-```
-The script uses the `zoomdata-artifactory-libs` server entry in `~/.m2/settings.xml`. To use a different entry, set `ARTIFACTORY_SERVER_ID`.
+5. **Optional: record the release on GitHub.**
+   ```bash
+   gh release create 1.9.1 --verify-tag --title "1.9.1" --generate-notes
+   ```
+   This also starts the **Artifactory Release** workflow, which fails at its Artifactory check until a self-hosted runner is set up. That failure is expected and publishes nothing.
 
 
 ## API Reference
